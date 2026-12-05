@@ -1,0 +1,754 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage{graphicx}
+\emergencystretch=1.5em
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Real-Rootedness and Strict Consecutive Interlacing for Pattern-Avoiding Big-Descent Polynomials},
+  pdfauthor={Yoon-Jong Lee}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\fS}{\mathfrak{S}}
+\newcommand{\bdes}{\operatorname{bdes}}
+\newcommand{\rc}{\operatorname{rc}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\Arg}{\operatorname{arg}}
+\newcommand{\precstrict}{\prec_{\mathrm{strict}}}
+
+\title{Real-Rootedness and Strict Consecutive Interlacing for Pattern-Avoiding Big-Descent Polynomials: Resolution of Elizalde--Rivera--Zhuang Conjecture~4.4}
+
+\author{
+  Yoon-Jong Lee\thanks{Email: \texttt{kpclee22@gmail.com}. Standalone Lean~4.36.0 + Mathlib4 formalization, proof-free specification \texttt{BigDescents/\allowbreak BigDescentStatement.lean}, \texttt{REVIEW\_GUIDE.md}, and exact pure-stdlib Python verification suite available at \url{https://github.com/kpcpark/big-descents-real-rooted}; Zenodo archive DOI \url{https://doi.org/10.5281/zenodo.24854628} (Concept DOI \url{https://doi.org/10.5281/zenodo.24854627}).} \\
+  \small Independent Researcher
+}
+
+\date{December 5, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a permutation $\pi = \pi_1 \cdots \pi_n \in \fS_n$, a \emph{big descent} is an index $k \in [n-1]$ with $\pi_k > \pi_{k+1} + 1$. Given a set $\Pi \subseteq \fS_3$ of length-$3$ patterns, let $\fS_n(\Pi)$ denote the set of permutations in $\fS_n$ avoiding every pattern in $\Pi$, and define the big-descent distribution polynomial $B_n(t; \Pi) := \sum_{\pi \in \fS_n(\Pi)} t^{\bdes(\pi)}$. Building on the classification and generating functions of Elizalde, Rivera~Jr., and Zhuang~\cite{ERZ26} (\emph{Ann.\ Comb.}, 2026, \texttt{arXiv:2408.15111v2}), who proved real-rootedness for $\{231\}$ (Theorem~4.5) and conjectured that $B_n(t; \Pi)$ is real-rooted for every $|\Pi| \in \{1, 2\}$ outside the excluded class $[\{123, 132\}]_{\bdes}$ (Conjecture~4.4), and on Alexandersson's Lean proof for $\{321\}$~\cite{Alexandersson2026}, we resolve all remaining open cases of Conjecture~4.4 and establish Wagner--Alexandersson strict consecutive interlacing:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Main Theorems~1A and~1B (Sole open single-pattern class $\Pi = \{132\}$ and $\{213\}$, Theorem~\ref{thm:main1}):} For every $n \ge 0$, $B_n(t; 132) = B_n(t; 213)$ has simple strictly negative real roots (hence is real-rooted), with exact degree $d_n = \lfloor (2n - 2)/3 \rfloor$ and constant term $B_n(0; 132) = n$ for all $n \ge 1$. Moreover, for every $n \ge 2$,
+  \[
+    B_n(t; 132) \;\precstrict\; B_{n+1}(t; 132)
+    \qquad\text{and}\qquad
+    B_n(t; 213) \;\precstrict\; B_{n+1}(t; 213).
+  \]
+  \item \textbf{Main Theorem~2 (Non-trivial two-pattern class $\Pi = \{231, 321\}$ and $\{312, 321\}$, Theorem~\ref{thm:main2}):} For every $n \ge 0$, $B_n(t; 231, 321) = B_n(t; 312, 321)$ has simple strictly negative real roots of exact degree $\lfloor n/3 \rfloor$, all strictly below $-5/27$, and satisfies strict consecutive interlacing for every $n \ge 3$.
+  \item \textbf{Main Theorem~3 (Companion classes and excluded witness, Theorem~\ref{thm:main3}):} Directly on $\fS_n$ we prove the exact roots $-\tan^2(j\pi/n)$ and strict consecutive interlacing for $\{213, 231\}$ / $\{132, 312\}$, all four trivial two-pattern classes (including $B_4(t; 123, 321) = (t + 1)^2$ and Erd\H{o}s--Szekeres $B_n = 0$ for $n \ge 5$), and a derivative-free shifted-Vieta proof that $B_7(t; 123, 132) = t^4 + 16t^3 + 31t^2 + 14t + 2$ is not real-rooted, together with formula-level Favard/Jacobi simple negative roots and strict consecutive interlacing for the $\{123\}$ formula~\cite[Theorem~2.13]{ERZ26}.
+\end{enumerate}
+Combined with prior art (\cite[Theorem~4.5]{ERZ26} for $\{231\}$ and~\cite{Alexandersson2026} for $\{321\}$) and the published combinatorial bridges~\cite[Theorems~2.13, 3.3, and~3.8]{ERZ26}, every equivalence class of Conjecture~4.4 is closed. The entire derivation is formally verified in \textbf{Lean~4.36.0 + Mathlib4} ($21{,}680$ lines across $15$ strictly acyclic modules plus thin barrel, $663$ source / $677$ kernel theorems, $3{,}183$ declarations, zero \texttt{sorry}s, zero custom axioms, zero \texttt{native\_decide}, fail-closed \texttt{Lean.collectAxioms} audit over $89$ principal theorems, and sequential \texttt{lake env leanchecker} replay), with all definitions and headline propositions isolated in the proof-free $288$-line file \texttt{BigDescents/\allowbreak BigDescentStatement.lean} (mapped one-to-one to~\cite{ERZ26} in \texttt{REVIEW\_GUIDE.md}), alongside a pure Python~3.10+ standard-library exact verifier (\texttt{9/9} checks, \texttt{max\_abs\_error = 0}).
+\end{abstract}
+
+% =====================================================================
+\section{Introduction, Main Results, and Attribution}\label{sec:intro}
+% =====================================================================
+
+Let $\fS_n$ be the symmetric group on $\{1, \dots, n\}$ (formalized as \texttt{Equiv.Perm (Fin n)} on $0$-indexed $\{0, \dots, n-1\}$). Following Elizalde, Rivera~Jr., and Zhuang~\cite{ERZ26}, an index $k \in \{1, \dots, n-1\}$ is a \emph{big descent} of $\pi = \pi_1 \cdots \pi_n \in \fS_n$ if $\pi_k > \pi_{k+1} + 1$, and $\bdes(\pi) := |\{k \in [n-1] : \pi_k > \pi_{k+1} + 1\}|$. For a finite pattern set $\Pi \subseteq \fS_m$, a permutation $\pi \in \fS_n$ \emph{avoids} $\Pi$ if no subsequence of $\pi$ has the same relative order as any $\sigma \in \Pi$. Letting $\fS_n(\Pi)$ denote the set of $\Pi$-avoiding permutations in $\fS_n$, the \emph{big-descent polynomial} is
+\[
+  B_n(t; \Pi) \;:=\; \sum_{\pi \in \fS_n(\Pi)} t^{\bdes(\pi)} \;\in\; \R[t],
+  \qquad B(t, x; \Pi) \;:=\; \sum_{n=0}^{\infty} B_n(t; \Pi)\, x^n.
+\]
+Two pattern sets $\Pi, \Pi'$ are \emph{$\bdes$-Wilf equivalent} if $B_n(t; \Pi) = B_n(t; \Pi')$ for all $n \ge 0$. Elizalde, Rivera~Jr., and Zhuang~\cite[Theorem~1.1 and Table~1]{ERZ26} completely classified all single patterns ($4$ classes) and pattern pairs ($7$ classes covering all $\binom{6}{2} = 15$ pairs) in $\fS_3$, derived explicit formulas or generating functions for each class, proved real-rootedness of $B_n(t; 231)$~\cite[Theorem~4.5]{ERZ26}, showed that $B_7(t; 123, 132)$ fails to be real-rooted~\cite[Theorem~3.5]{ERZ26}, and posed:
+
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Conjecture~4.4 (\cite{ERZ26}):} \emph{For every $\Pi \subseteq \fS_3$ with $|\Pi| \in \{1, 2\}$ and $\Pi \notin [\{123, 132\}]_{\bdes}$, the polynomial $B_n(t; \Pi)$ is real-rooted for all $n \ge 0$.}
+\end{itemize}
+
+In October~2026, Per Alexandersson proved real-rootedness for the single-pattern class $\{321\}$ in Lean~\cite{Alexandersson2026}, leaving $\Pi = \{132\}$ (and its reverse-complement $\{213\}$) as the sole open single-pattern class on his public catalog \emph{Real-rooted polynomials: open problems}~\cite{AlexanderssonCatalog}, alongside the non-trivial two-pattern class $\{231, 321\}$ (and $\{312, 321\}$) and the stronger question of \emph{strict consecutive interlacing}.
+
+\subsection{Conventions and Main Theorems}\label{subsec:main-theorems}
+
+A nonzero polynomial $P \in \R[t]$ is \emph{real-rooted} (\texttt{IsRealRooted}) if $P$ splits into linear factors over $\R$ (allowing repeated roots, as in $B_4(t; 123, 321) = (t + 1)^2$). It has \emph{simple negative roots} (\texttt{HasSimpleNegativeRoots}) if its leading coefficient is strictly positive and it admits $\deg P$ strictly increasing negative real roots $r_0 < r_1 < \dots < r_{d-1} < 0$. Following Wagner~\cite{Wag92} and Alexandersson~\cite{AlexanderssonInterlacing}, two polynomials $f, g \in \R[t]$ with positive leading coefficients and simple real roots $r_0 < \dots < r_{d_f - 1}$ and $s_0 < \dots < s_{d_g - 1}$ satisfy \emph{strict interlacing}, written $f \precstrict g$ (\texttt{StrictInterlaces}), if either:
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item $d_g = d_f + 1$ and $s_0 < r_0 < s_1 < \dots < r_{d_f - 1} < s_{d_f}$, or
+  \item $d_g = d_f$ and $r_0 < s_0 < r_1 < \dots < r_{d_f - 1} < s_{d_f - 1}$.
+\end{itemize}
+
+\begin{theorem}[Main Theorems~1A and~1B: Single-pattern class $\{132\}$ and $\{213\}$]\label{thm:main1}
+Let $d_n := \lfloor (2n - 2)/3 \rfloor$ for $n \ge 1$ ($d_0 = 0$). Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Simple negative roots and exact invariants (Main Theorem~1A):} For every $n \ge 0$, $B_n(t; 132) = B_n(t; 213)$ has simple strictly negative real roots (and is therefore real-rooted). For every $n \ge 1$, $\deg B_n(t; 132) = d_n$ and $B_n(0; 132) = n$.
+  \item \textbf{Strict consecutive interlacing (Main Theorem~1B):} For every $n \ge 2$,
+  \[
+    B_n(t; 132) \;\precstrict\; B_{n+1}(t; 132)
+    \qquad\text{and}\qquad
+    B_n(t; 213) \;\precstrict\; B_{n+1}(t; 213).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Main Theorem~2: Non-trivial two-pattern class $\{231, 321\}$ and $\{312, 321\}$]\label{thm:main2}
+For every $n \ge 0$, $B_n(t; 231, 321) = B_n(t; 312, 321)$ has simple strictly negative real roots (hence is real-rooted), exact degree $\lfloor n/3 \rfloor$, and every real root $r$ satisfies $r < -\frac{5}{27}$. Moreover, for every $n \ge 3$,
+\[
+  B_n(t; 231, 321) \;\precstrict\; B_{n+1}(t; 231, 321)
+  \qquad\text{and}\qquad
+  B_n(t; 312, 321) \;\precstrict\; B_{n+1}(t; 312, 321).
+\]
+\end{theorem}
+
+\begin{theorem}[Main Theorem~3: Companion classes and excluded counterexample]\label{thm:main3}
+Let
+\begin{align*}
+  B_n^{(123)}(t) &:=
+  \begin{cases}
+    1, & n \le 1, \\
+    \displaystyle\sum_{k=0}^{n-2} \frac{2}{n+1}\binom{n+1}{k+2}\binom{n-2}{k} t^k, & n \ge 2,
+  \end{cases} \\
+  B_n^{(213, 231)}(t) &:=
+  \begin{cases}
+    1, & n = 0, \\
+    \displaystyle\sum_{k=0}^{\lfloor (n-1)/2 \rfloor} \binom{n}{2k+1} t^k, & n \ge 1.
+  \end{cases}
+\end{align*}
+Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Odd-binomial class $\{213, 231\}$ and $\{132, 312\}$:} For all $n \ge 0$, the equal polynomials $B_n(t; 213, 231) = B_n(t; 132, 312) = B_n^{(213, 231)}(t)$ have simple negative roots $-\tan^2(j\pi/n)$ ($1 \le j \le \lfloor (n-1)/2 \rfloor$) and satisfy strict consecutive interlacing for all $n \ge 1$.
+  \item \textbf{Formula-level $\{123\}$ class:} For all $n \ge 0$, $B_n^{(123)}(t)$ has simple negative roots, and $B_n^{(123)} \precstrict B_{n+1}^{(123)}$ for all $n \ge 2$.
+  \item \textbf{Four trivial two-pattern classes:} For all $n \ge 0$, $B_n(t; \Pi)$ has simple negative roots for $\Pi \in \{\{123, 231\}, \{123, 312\}, \{132, 321\}, \{213, 321\}, \{231, 312\}\}$. For $\Pi = \{123, 321\}$, $B_n$ is real-rooted for $n \le 4$ with $B_4(t; 123, 321) = (t + 1)^2$, and $B_n = 0$ for all $n \ge 5$ (Erd\H{o}s--Szekeres~\cite{ES1935}).
+  \item \textbf{Excluded class counterexample:} $B_7(t; 123, 132) = B_7(t; 123, 213) = t^4 + 16 t^3 + 31 t^2 + 14 t + 2$ is not real-rooted.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Explicit Prior-Art Attribution, Published Bridges, and Open Boundaries}\label{subsec:scope}
+
+To keep novelty and trust boundaries completely transparent:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Directly proved from \texttt{Equiv.Perm (Fin n)} in Lean~4:} Reverse-complement invariance, Main Theorems~1A and~1B ($\{132\}$, $\{213\}$), Main Theorem~2 ($\{231, 321\}$, $\{312, 321\}$), and Main Theorem~3 (i), (iii), (iv) ($\{213, 231\}$/$\{132, 312\}$, all four trivial two-pattern classes, and $B_7(t; 123, 132)$/$\{123, 213\}$) are proved directly from the permutation definitions with zero external bridges.
+  \item \textbf{Prior art (explicitly attributed, not claimed as novel and not re-formalized here):} Single-pattern class $[\{231\}] = \{231, 312\}$ (\cite[Theorem~4.5]{ERZ26}) and single-pattern class $[\{321\}] = \{321\}$ (Per Alexandersson, October~2026 Lean formalization~\cite{Alexandersson2026}).
+  \item \textbf{Published combinatorial bridges (not re-formalized on \texttt{Equiv.Perm (Fin n)} here):} \cite[Theorem~2.13]{ERZ26} ($B_n(t; 123) = B_n^{(123)}(t)$, attributing Bala~\cite{BalaOEIS}), \cite[Theorem~3.3]{ERZ26} ($\bdes$-Wilf equivalence of $\{213, 312\}$ and $\{132, 231\}$ to $\{213, 231\}$), and \cite[Theorem~3.8]{ERZ26} ($\bdes$-Wilf equivalence of excluded $\{132, 213\}$ to $\{123, 132\}$). Combining Theorems~\ref{thm:main1}--\ref{thm:main3} with the two prior-art results and these three published bridges resolves every size-$1$ and size-$2$ class of~\cite[Conjecture~4.4]{ERZ26}.
+  \item \textbf{Open boundaries preserved:} (1)~\cite[Conjecture~4.6]{ERZ26} (log-concavity of $B_n(t; 123, 132)$ for all $n \ge 0$); (2)~\cite[Problems~4.2 and~4.3]{ERZ26} ($|\Pi| \ge 3$ and general $r$-descents for $r \ge 2$); (3)~a purely combinatorial interlacing-family proof of $B_n(t; 132) \precstrict B_{n+1}(t; 132)$ avoiding contour integration; and (4)~direct \texttt{Equiv.Perm (Fin n)} bijections for~\cite[Theorems~2.13, 3.3, and~3.8]{ERZ26}.
+\end{itemize}
+
+All definitions and all six headline specifications are isolated in the proof-free $288$-line file \texttt{BigDescents/BigDescentStatement.lean} (Mathlib-only imports, zero proofs) and mapped line-by-line to~\cite{ERZ26} in \texttt{REVIEW\_GUIDE.md}.
+
+% =====================================================================
+\section{Combinatorics, Root Criteria, and the \texorpdfstring{$\{132\}$}{\{132\}} Generating Function}\label{sec:comb}
+% =====================================================================
+
+\begin{proposition}[Reverse-complement $\bdes$-invariance, {\cite[\S1]{ERZ26}}]\label{prop:revcomp}
+For $\pi \in \fS_n$, define $\rc(\pi)_k := n + 1 - \pi_{n+1-k}$. Then $\bdes(\rc(\pi)) = \bdes(\pi)$, $\pi \in \fS_n(\Pi) \iff \rc(\pi) \in \fS_n(\rc(\Pi))$, and $B_n(t; \rc(\Pi)) = B_n(t; \Pi)$ for every $n \ge 0$ and $\Pi \subseteq \fS_m$.
+\end{proposition}
+\begin{proof}
+The involution $k \mapsto n - k$ on $\{1, \dots, n-1\}$ maps an index $k$ to $j = n - k$, and $\rc(\pi)_j > \rc(\pi)_{j+1} + 1 \iff (n + 1 - \pi_{k+1}) > (n + 1 - \pi_k) + 1 \iff \pi_k > \pi_{k+1} + 1$. Thus $\bdes(\rc(\pi)) = \bdes(\pi)$. Similarly, a strictly increasing index map $f : [m] \to [n]$ witnesses an occurrence of $\sigma \in \fS_m$ in $\pi$ if and only if $i \mapsto n + 1 - f(m + 1 - i)$ witnesses $\rc(\sigma)$ in $\rc(\pi)$, because both domain reversal and codomain reversal flip strict inequalities simultaneously. Since $\rc$ is an involution, it restricts to a $\bdes$-preserving bijection $\fS_n(\Pi) \xrightarrow{\sim} \fS_n(\rc(\Pi))$, giving $B_n(t; \rc(\Pi)) = B_n(t; \Pi)$.
+\end{proof}
+
+Proposition~\ref{prop:revcomp} automatically transfers every theorem from $\{132\}$ to $\{213\}$, from $\{231, 321\}$ to $\{312, 321\}$, from $\{213, 231\}$ to $\{132, 312\}$, and from $\{123, 132\}$ to $\{123, 213\}$.
+
+\begin{lemma}[Unified root-sign criterion for strict interlacing]\label{lem:sign-interlace}
+Let $f, g \in \R[t]$ satisfy: (i)~$f$ has simple strictly negative real roots $r_0 < \dots < r_{d_f - 1} < 0$; (ii)~$g$ has positive leading coefficient and $g(0) > 0$; (iii)~$d_g \in \{d_f, d_f + 1\}$; and (iv)~for every $0 \le i < d_f$,
+\[
+  (-1)^{d_f - i}\, g(r_i) \;>\; 0.
+\]
+Then $g$ has simple strictly negative real roots and $f \precstrict g$.
+\end{lemma}
+\begin{proof}
+Since $g(0) > 0$, we have $(-1)^0 g(0) > 0$, while at $r_{d_f - 1} < 0$ condition~(iv) gives $(-1)^1 g(r_{d_f - 1}) > 0$, i.e., $g(r_{d_f - 1}) < 0$. By the intermediate value theorem, $g$ has a root in $(r_{d_f - 1}, 0)$ and, similarly, a root in each open interval $(r_{i-1}, r_i)$ for $1 \le i < d_f$, yielding $d_f$ strictly increasing negative roots $s_k$ ($r_k < s_k < r_{k+1}$, with $r_{d_f} := 0$). When $d_g = d_f$, these exhaust all $\deg g$ roots, so $g$ has simple negative roots and $f \precstrict g$. When $d_g = d_f + 1$, the sign of $g(t)$ as $t \to -\infty$ is $(-1)^{d_g} = (-1)^{d_f + 1}$, opposite to the sign $(-1)^{d_f}$ of $g(r_0)$, so the intermediate value theorem produces one additional root $s_{-1} < r_0$, exhausting all $d_f + 1$ roots and giving $s_{-1} < r_0 < s_0 < \dots < r_{d_f - 1} < s_{d_f - 1} < 0$, i.e., $f \precstrict g$.
+\end{proof}
+
+Now fix $\Pi = \{132\}$ and write $B_n(t) := B_n(t; 132)$, $\bar{B}_n(t) := \sum_{\pi \in \fS_n(132),\, \pi_1 = n} t^{\bdes(\pi)}$ ($n \ge 1$, $\bar{B}_0 = 0$), and $B_n^{\neg}(t) := B_n(t) - \bar{B}_n(t)$.
+
+\begin{proposition}[Direct $\{132\}$ decomposition, invariants, and quadratic GF, {\cite[Thm.~2.1 \& Lem.~2.2]{ERZ26}}]\label{prop:b132-comb}
+For every $n \ge 0$, writing $B_0 = B_1 = 1$, $\bar{B}_1 = 1$, and $B_n^{\neg} = B_n - \bar{B}_n$:
+\begin{align}
+  \bar{B}_{n+2}(t) &= \bar{B}_{n+1}(t) + t\, B_{n+1}^{\neg}(t), \label{eq:bbar-rec}\\
+  B_{n+2}(t) &= \bar{B}_{n+2}(t) + B_{n+1}(t) + t \sum_{k=1}^{n} B_k(t)\, B_{n+1-k}(t). \label{eq:b132-rec}
+\end{align}
+Consequently, for all $n \ge 1$: $B_n(0) = n$, $\bar{B}_n(0) = 1$, $\deg B_n = d_n = \lfloor (2n-2)/3 \rfloor$ with positive leading coefficient, and $[t^1] B_{n+1}(t) = \frac{(n+1)n(n-1)(n+6)}{24}$ for all $n \ge 0$. Moreover, for every $u > 0$ and $z \in \C$ with $|z| < (4(1 + u))^{-1}$, setting $s := 1 + u$, the series $B(-u, z) := \sum_{n=0}^{\infty} B_n(-u) z^n$ converges absolutely and satisfies
+\begin{equation}\label{eq:b132-quad}
+  u z (1 - s z)\, B(-u, z)^2 + P_{\mathrm{lin}}(z, s)\, B(-u, z) - (s^2 z^2 - s z + 1) \;=\; 0,
+\end{equation}
+where $P_{\mathrm{lin}}(z, s) := 1 - 2 s z + s(2s - 1) z^2$ and the quartic discriminant $\Delta(z, s) := 1 - 4z + 6 s z^2 - 4 s^2 z^3 + s^2 z^4$ obeys the exact polynomial rationalization identity
+\begin{equation}\label{eq:rat-id}
+  \Delta(z, s) - P_{\mathrm{lin}}(z, s)^2 \;=\; 4(s - 1) z (1 - s z)(s^2 z^2 - s z + 1).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Every $\pi \in \fS_{n+2}(132)$ decomposes uniquely as $\pi = \sigma \cdot (n + 2) \cdot \tau$, where every entry of $\sigma$ exceeds every entry of $\tau$ (otherwise an entry of $\sigma$, the maximum $n+2$, and a larger entry of $\tau$ would form a $132$-pattern). Splitting by the length $k = |\sigma| \in \{0, 1, \dots, n+1\}$:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item If $k = 0$ ($\pi_1 = n + 2$), then $\tau$ is a $132$-avoiding permutation of $\{1, \dots, n+1\}$. The first step $(n+2, \tau_1)$ is a big descent if and only if $\tau_1 \le n$, i.e., $\tau_1 \neq n + 1$, giving $\bar{B}_{n+2}(t) = \bar{B}_{n+1}(t) + t B_{n+1}^{\neg}(t)$.
+  \item If $k = n + 1$ ($\pi_{n+2} = n + 2$), deleting $n+2$ yields $\sigma \in \fS_{n+1}(132)$ with no new big descent, contributing $B_{n+1}(t)$.
+  \item If $1 \le k \le n$, then $\sigma$ is a shifted copy of $\fS_k(132)$ on $\{n+2-k, \dots, n+1\}$ and $\tau \in \fS_{n+1-k}(132)$ on $\{1, \dots, n+1-k\}$. Since $\max \tau = n + 1 - k \le n$, the step $(n+2, \tau_1)$ is always a big descent, whereas $(\sigma_k, n+2)$ is an ascent; thus $\bdes(\pi) = \bdes(\sigma) + \bdes(\tau) + 1$, contributing $t \sum_{k=1}^{n} B_k(t) B_{n+1-k}(t)$.
+\end{itemize}
+This establishes~\eqref{eq:bbar-rec} and~\eqref{eq:b132-rec}. Setting $t = 0$ yields $\bar{B}_n(0) = 1$ and $B_n(0) = n$ by induction. Extracting $[t^1]$ gives $[t^1] \bar{B}_{n+2} = [t^1] \bar{B}_{n+1} + n$ so $[t^1] \bar{B}_{n+1} = \binom{n}{2}$, and $[t^1] B_{n+2} = [t^1] B_{n+1} + \binom{n+1}{2} + \sum_{k=1}^{n} k(n + 1 - k) = [t^1] B_{n+1} + \binom{n+1}{2} + \binom{n+2}{3}$, summing to $\frac{(n+2)(n+1)n(n+7)}{24}$. For the degree, every coefficient of $B_n, \bar{B}_n, B_n^{\neg}$ is non-negative, and strong induction on~\eqref{eq:bbar-rec}--\eqref{eq:b132-rec} establishes the joint degree profile $\deg \bar{B}_n = d_n = \lfloor (2n - 2)/3 \rfloor$ ($n \ge 1$) and $\deg B_n^{\neg} = \lfloor (2n - 3)/3 \rfloor \le d_n$ ($n \ge 2$), each with strictly positive leading coefficient: at step $n = m + 3$, $\bar{B}_{m+3} = \bar{B}_{m+2} + t B_{m+2}^{\neg}$ realizes $d_{m+3} = \lfloor (2(m + 2) - 3)/3 \rfloor + 1$ via $t B_{m+2}^{\neg}$, while in $B_{m+3}^{\neg} = B_{m+2} + t \sum_{k=1}^{m+1} B_k B_{m+2-k}$ every convolution term has degree $d_k + d_{m+2-k} + 1 \le \lfloor (2(m + 3) - 3)/3 \rfloor$, attained at $k = 1$ when $3 \mid (m + 3)$ and already by $B_{m+2}$ when $3 \nmid (m + 3)$. Hence $\deg B_n = d_n$ with positive leading coefficient for all $n \ge 1$.
+
+Because $B_n(1) = C_n \le 4^n$ (Catalan numbers), $|B_n(-u)| \le B_n(u) \le (1 + u)^n B_n(1) \le (4s)^n$, so $B(-u, z)$ and $\bar{B}(-u, z)$ converge absolutely for $|z| < (4s)^{-1}$. Summing~\eqref{eq:bbar-rec}--\eqref{eq:b132-rec} at $t = -u$ gives
+\[
+  \bar{B} = z\bigl(1 + \bar{B} - u(B - \bar{B} - 1)\bigr),
+  \qquad
+  B = 1 + \bar{B} + z(B - 1) - u z (B - 1)^2.
+\]
+Solving the first linear equation for $\bar{B} = \frac{z(1 + u - u B)}{1 - s z}$ and substituting into the second cancels $(1 - s z)$ cleanly into~\eqref{eq:b132-quad}. Finally, expanding both sides of~\eqref{eq:rat-id} is a polynomial ring identity in $\C[z, s]$.
+\end{proof}
+
+% =====================================================================
+\section{Equianharmonic Ferrari Parameterization and Phase Bounds}\label{sec:ferrari}
+% =====================================================================
+
+The quartic $\Delta(z, s) = 1 - 4z + 6 s z^2 - 4 s^2 z^3 + s^2 z^4$ has invariant $I := 12 a_0 a_4 - 3 a_1 a_3 + a_2^2 = 12 s^2 - 48 s^2 + 36 s^2 \equiv 0$ identically! This equianharmonic degeneracy makes Ferrari's resolvent cubic a pure cube, admitting a smooth global algebraic parameterization over $\sigma \in \R$.
+
+\begin{definition}[Equianharmonic Ferrari $\sigma$-parameterization]\label{def:ferrari}
+For $\sigma \in \R$, set
+\begin{align*}
+  \tau &:= 1 + \sigma^2 \ge 1, &
+  c &:= \sqrt{\tau^2 + \tau + 1}, &
+  \sqrt{u} &:= \tau^{3/2} + \sigma c > 0, &
+  u &:= (\sqrt{u})^2,\quad s := 1 + u, \\
+  d_r &:= \sqrt{2c - \tau - 2} > 0, &
+  d_c &:= \sqrt{2c + \tau + 2} > 0,
+\end{align*}
+and define the branch points and geometric parameters
+\begin{gather*}
+  z_c^{-1} := (1 - \sqrt{u}\,\sigma) - i\sqrt{u}\, d_c, \qquad
+  z_c := (z_c^{-1})^{-1}, \\
+  r_1 := \bigl(1 + \sqrt{u}(\sigma + d_r)\bigr)^{-1}, \qquad
+  r_2 := \bigl(1 + \sqrt{u}(\sigma - d_r)\bigr)^{-1}, \qquad
+  R := |z_c|, \qquad
+  \theta(\sigma) := \Arg(z_c(\sigma)), \\
+  g(z) := \frac{(1 - z/\bar{z}_c)^{1/2}(1 - z/r_1)^{1/2}(1 - z/r_2)^{1/2}}{2 u z (1 - s z)}, \qquad
+  \psi(\sigma) := -\Arg(g(z_c(\sigma))) - \pi.
+\end{gather*}
+\end{definition}
+
+\begin{proposition}[Quartic factorization, $d_r$-elimination, and strict monotonicity]\label{prop:ferrari-id}
+For every $\sigma \in \R$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item $(\tau^{3/2} + \sigma c)(\tau^{3/2} - \sigma c) = \tau^3 - \sigma^2(\tau^2 + \tau + 1) = 1$, so $\sqrt{u}(\sigma) > 0$ and $\sqrt{u}(-\sigma) = \sqrt{u}(\sigma)^{-1}$.
+  \item $\Delta(z, s) = (1 - z/z_c)(1 - z/\bar{z}_c)(1 - z/r_1)(1 - z/r_2)$ identically in $z \in \C$, with $0 < 1/s < r_1 < r_2$ and $R < r_1$.
+  \item The map $\theta : \R \to (0, 2\pi/3)$ is continuous and strictly increasing, with $\lim_{\sigma \to -\infty} \theta(\sigma) = 0$ and $\lim_{\sigma \to +\infty} \theta(\sigma) = 2\pi/3$.
+  \item \textbf{$d_r$-elimination identities:}
+  \begin{align}
+    g(z_c)^2 &= \frac{-2 i\, d_c\, z_c^{-1}\bigl((\sigma^2 - c) + i\sigma d_c\bigr)}{u^{3/2}\bigl((\sqrt{u} + \sigma) + i d_c\bigr)^2}, \label{eq:gzc-sq}\\
+    (\sigma^2 - c)^2 + (\sigma d_c)^2 &= 3\tau^2, \qquad
+    |g(z_c)|^2 \;=\; \frac{2\sqrt{3}\,\tau\, d_c}{u^{3/2}\, R\bigl((\sqrt{u} + \sigma)^2 + d_c^2\bigr)}. \label{eq:gzc-norm}
+  \end{align}
+  \item \textbf{Tail radical sandwiches:} For all $\sigma \in \R$,
+  \begin{equation}\label{eq:S1-S4}
+    \tau + \frac{1}{2} + \frac{3}{8\tau} - \frac{3}{16\tau^2} < c < \tau + \frac{1}{2} + \frac{3}{8\tau},
+    \qquad
+    |\sigma| < \sqrt{\tau}\Bigl(1 - \frac{1}{2\tau}\Bigr),
+  \end{equation}
+  and whenever $\tau \ge 2$, $\sqrt{\tau}\bigl(1 - \frac{1}{2\tau} - \frac{1}{4\tau^2}\bigr) < |\sigma|$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) Since $\sigma^2 = \tau - 1$, $\tau^3 - \sigma^2 c^2 = \tau^3 - (\tau - 1)(\tau^2 + \tau + 1) = 1$. Since $\tau^3 > \sigma^2 c^2$, $\tau^{3/2} > |\sigma| c$, proving $\sqrt{u} > 0$.
+
+(ii) Writing $X = (z^{-1} - 1)/\sqrt{u}$, the depressed quartic identity
+\[
+  X^4 + 6 X^2 - 8\sigma c\, X - 3 \;=\; \bigl(X^2 - 2\sigma X + 1 + 2\tau - 2c\bigr)\bigl(X^2 + 2\sigma X + 1 + 2\tau + 2c\bigr)
+\]
+holds by direct expansion using $\sigma^2 = \tau - 1$ and $c^2 = \tau^2 + \tau + 1$, and multiplying by $u^2 z^4$ gives the exact factorization of $\Delta(z, s)$. Because $2c > \tau + 2$ (as $4(\tau^2 + \tau + 1) - (\tau + 2)^2 = 3\tau^2 > 0$), $d_r, d_c > 0$. From $r_1^{-1} = 1 + \sqrt{u}(\sigma + d_r) < 1 + u = s$ (equivalently $\sigma + d_r < \sqrt{u}$, squared using $\tau^3 - \sigma^2 c^2 = 1$) and $r_2^{-1} = 1 + \sqrt{u}(\sigma - d_r) > 0$, we obtain $0 < 1/s < r_1 < r_2$. Also $R^{-2} - r_1^{-2} = |z_c^{-1}|^2 - (r_1^{-1})^2 = \sqrt{u}\bigl(2(\tau^{3/2} - \sigma c) + \dots\bigr) > 0$, so $R < r_1$.
+
+(iii) Since $\im(z_c) = \sqrt{u} d_c R^2 > 0$, $\theta(\sigma) \in (0, \pi)$ with $\cot\theta = (1 - \sqrt{u}\sigma)/(\sqrt{u} d_c)$. Clearing radicals via $\sqrt{u}^{-1} = \tau^{3/2} - \sigma c$ shows $\cot\theta(\sigma) > -1/\sqrt{3}$ identically (hence $\theta(\sigma) < 2\pi/3$) and proves algebraically that $\sigma_1 < \sigma_2 \implies \cot\theta(\sigma_2) < \cot\theta(\sigma_1)$ without computing $\theta'$, giving strict monotonicity. As $\sigma \to -\infty$, $\sqrt{u} \sim (2\tau^{3/2})^{-1} \to 0$ so $\cot\theta \to +\infty$ and $\theta \to 0$; as $\sigma \to +\infty$, $\sqrt{u} \sim 2\sigma^3$ and $d_c \sim \sqrt{3}\sigma$ so $\cot\theta \to -1/\sqrt{3}$ and $\theta \to 2\pi/3$.
+
+(iv) Evaluating the three squared factors at $z = z_c$ using $X_c = -\sigma - i d_c$ and $1 - z_c/r_j = z_c(r_j^{-1} - z_c^{-1})$ produces the product $(1 - z_c/r_1)(1 - z_c/r_2) = u z_c^2\bigl((2\sigma + i d_c)^2 - d_r^2\bigr)$; substituting $d_r^2 = 4c - d_c^2 = 2c - \tau - 2$ cancels $d_r$ completely into $4(\sigma^2 - c + i\sigma d_c)$, while $1 - z_c/\bar{z}_c = -2 i \sqrt{u} d_c z_c$ and $1 - s z_c = -\sqrt{u} z_c(\sqrt{u} + \sigma + i d_c)$, so dividing by $(2 u z_c(1 - s z_c))^2$ cancels the factor of $4$ cleanly to give~\eqref{eq:gzc-sq}. Then $(\sigma^2 - c)^2 + \sigma^2 d_c^2 = (\tau - 1)^2 - 2(\tau - 1)c + (\tau^2 + \tau + 1) + (\tau - 1)(2c + \tau + 2) = 3\tau^2$, and taking norms in~\eqref{eq:gzc-sq} yields~\eqref{eq:gzc-norm}.
+
+(v) Squaring both sides of~\eqref{eq:S1-S4} reduces each inequality to a univariate polynomial in $w := \tau - 1 \ge 0$ (or $\tau - 2 \ge 0$) with strictly positive coefficients; for example, $(8\tau(\tau + \tfrac{1}{2}) + 3)^2 - 64\tau^2(\tau^2 + \tau + 1) = 24\tau + 9 > 0$.
+\end{proof}
+
+\begin{proposition}[Global fourth-quadrant invariance and phase bounds]\label{prop:phase}
+For every $\sigma \in \R$ and every $x \ge 0$, the ray value $g(z_c(\sigma)(1 + x))$ lies strictly in the open fourth quadrant:
+\[
+  -\frac{\pi}{2} \;<\; \Arg\bigl(g(z_c(\sigma)(1 + x))\bigr) \;<\; 0.
+\]
+Consequently, $\psi(\sigma) \in (-\pi, -\frac{\pi}{2})$ for all $\sigma \in \R$ (total oscillation strictly below $\frac{\pi}{2}$), and moreover $\psi(\sigma) > -\frac{2\pi}{3}$ for all $\sigma \ge 2$.
+\end{proposition}
+\begin{proof}
+Along the ray $z = z_c(1 + x)$ ($x \ge 0$), define the positive ray angle $\alpha(w) := -\Arg(1 - w z_c(1 + x)) \in (0, \pi)$ for $w > 0$ and the upper-half-plane factor $u_0(\sigma, x) := x\cos\theta + i(2 + x)\sin\theta$. Using $z_c / \bar{z}_c = e^{2i\theta}$ gives the exact factorization $1 - z/\bar{z}_c = -e^{i\theta} u_0(\sigma, x)$, and consequently $\Arg(g(z_c(1 + x)))$ agrees modulo $2\pi$ with
+\[
+  S(\sigma, x) \;:=\; \frac{\Arg(u_0(\sigma, x)) - \pi - \theta}{2} + \frac{\alpha(s) - \alpha(r_1^{-1})}{2} + \frac{\alpha(s) - \alpha(r_2^{-1})}{2}.
+\]
+Because $0 < r_2^{-1} < r_1^{-1} < s$, the angle $\alpha(w)$ is strictly increasing in $w > 0$, so $\alpha(s) > \alpha(r_1^{-1}) > \alpha(r_2^{-1}) > 0$. Showing $S(\sigma, x) \in (-\frac{\pi}{2}, 0)$ splits into two exhaustive cases on the sign of $1 - \sqrt{u}\sigma$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item If $1 - \sqrt{u}\sigma \ge 0$ (which implies $\cos\theta \ge 0$, $\theta \le \frac{\pi}{2}$, and $\sigma \le \frac{15}{32}$), then $\Arg(u_0) \in [\theta, \frac{\pi}{2}]$ (as $\im(u_0)\cos\theta - \re(u_0)\sin\theta = 2\sin\theta\cos\theta \ge 0$), so $(\Arg(u_0) - \pi - \theta)/2 \ge -\frac{\pi}{2}$ and $\alpha(s) > \alpha(r_j^{-1})$ yield $S > -\frac{\pi}{2}$ immediately. For $S < 0$, two quadratic ray discriminants $G_{7/2}(r_1) > 0$ and $G_{1/3}(r_2) > 0$ (proved analytically on $\sigma \le -2$ via~\eqref{eq:S1-S4} and certified by pure-integer \texttt{FerrariZBox} enclosures on $[-2, 0]$ and $[0, \frac{15}{32}]$) give $\alpha(s) - \alpha(r_1^{-1}) < \arctan(\frac{2}{7})$ and $\alpha(s) - \alpha(r_2^{-1}) < \arctan(3)$, while $\arctan(\frac{2}{7}) + \arctan(3) < \frac{\pi}{2}$ (since $\frac{2}{7} \cdot 3 = \frac{6}{7} < 1$), forcing $S < 0$.
+  \item If $1 - \sqrt{u}\sigma < 0$ (so $\cos\theta < 0$ and $\re z_c < 0$), then $\re(1 - s z_c(1 + x)) > 0$ gives $\alpha(s) < \frac{\pi}{2}$ and $\alpha(r_j^{-1}) > 0$, while $\Arg(u_0) - \theta < 0$ gives $(\Arg(u_0) - \pi - \theta)/2 < -\frac{\pi}{2}$, yielding $S < 0$. For $S > -\frac{\pi}{2}$, we prove $\theta - \Arg(u_0) < \alpha(s) - \alpha(r_2^{-1})$ directly by comparing $\tan(\theta - \Arg(u_0)) = \frac{-2\sin\theta\cos\theta}{x + 2\sin^2\theta} < \tan(\alpha(s) - \alpha(r_2^{-1}))$, which clears denominators to a quadratic polynomial in $x \ge 0$ whose three coefficients are strictly positive (\texttt{case2\_lower\_bound}); adding $\frac{\alpha(s) - \alpha(r_1^{-1})}{2} > 0$ yields $S > -\frac{\pi}{2}$.
+\end{enumerate}
+Since $S \in (-\frac{\pi}{2}, 0) \subset (-\pi, \pi]$, we obtain $\Arg(g(z_c(1 + x))) = S \in (-\frac{\pi}{2}, 0)$ globally. Setting $x = 0$ gives $\psi(\sigma) = -\Arg(g(z_c)) - \pi \in (-\pi, -\frac{\pi}{2})$. For $\sigma \ge 2$, taking arguments of the three factors in~\eqref{eq:gzc-sq} writes $\Arg(g(z_c)^2) = -\frac{2\pi}{3} + \arctan(t_1) + \arctan(t_2) - 2\arctan(t_3)$ with explicit positive algebraic $t_1, t_2, t_3$ ($t_3 < 1/\sqrt{3}$); bounding $t_1, t_2, t_3$ via~\eqref{eq:S1-S4} and applying the arctangent addition and doubling formulas proves $\arctan(t_1) + \arctan(t_2) < 2\arctan(t_3)$, yielding $2\Arg(g(z_c)) \in (-\pi, -\frac{2\pi}{3})$ and thus $\psi(\sigma) > -\frac{2\pi}{3}$.
+\end{proof}
+
+% =====================================================================
+\section{Four-Rectangle Cauchy--Goursat Two-Cut Representation}\label{sec:cauchy}
+% =====================================================================
+
+For $k, m \in \N$, define the Wallis/Beta integrals and asymptotic prefactors
+\[
+  W(k, m) := \int_0^{\pi/2} (\sin\varphi)^{2k + 2} (\cos\varphi)^{2m}\, d\varphi, \qquad
+  \alpha_n := \frac{2}{\pi}\, W(0, n - 1) \;=\; \frac{(2n - 3)!!}{2^{n}\, n!} \quad (n \ge 1),
+\]
+with $(-1)!! := 1$, satisfying $\alpha_1 = \frac{1}{2}$ and $\alpha_{n+1} = \frac{2n - 1}{2n + 2}\alpha_n$, and the normalized Beta error moments ($n \ge 1$, $p \ge k \ge 0$)
+\begin{equation}\label{eq:Jbeta-def}
+  J_n(k, p) \;:=\; \frac{W(k,\, n + p - k - 1)}{W(0,\, n - 1)} \;=\; \frac{1}{\pi\alpha_n} \int_0^{\infty} \frac{x^{k + 1/2}}{(1 + x)^{n + p + 1}}\, dx.
+\end{equation}
+Under $x = \tan^2\varphi$, $dx = 2\tan\varphi\sec^2\varphi\, d\varphi$, the integral identity $\int_0^\infty \frac{x^{k+1/2}}{(1+x)^{n+p+1}}\, dx = 2 W(k, n + p - k - 1)$ yields~\eqref{eq:Jbeta-def} identically. Whenever $k + 1 \le n + p$, integration by parts yields the exact step recursions
+\[
+  (2n + 2p + 2)\, J_n(k + 1, p + 1) = (2k + 3)\, J_n(k, p),
+  \qquad
+  (2n + 2p + 2)\, J_n(k, p + 1) = (2n + 2p - 2k - 1)\, J_n(k, p)
+\]
+(so at fixed $p \ge k + 1$, $J_n(k + 1, p) = \frac{2k + 3}{2n + 2p - 2k - 3} J_n(k, p)$). Moreover, $J_{n+1}(k, p) < J_n(k, p)$ whenever $n \ge 1$, $k + 1 \le n + p$, and $3p < 2k(n + 1)$ (holding for every error moment $(k, p)$ used below at $n \ge 60$), while $n^k J_n(k, p)$ increases toward $(2k + 1)!! / 2^k$.
+
+\begin{theorem}[Exact two-cut integral representation]\label{thm:two-cut}
+For every integer $n \ge 1$ and every $\sigma \in \R$,
+\begin{equation}\label{eq:two-cut}
+  B_n(-u(\sigma); 132) \;=\; I_{\mathrm{cpx}}(n, \sigma) + I_{\mathrm{real}}(n, \sigma),
+\end{equation}
+where
+\begin{align*}
+  I_{\mathrm{cpx}}(n, \sigma) &:= -\frac{2}{\pi} R^{-n} \int_0^{\infty} \frac{\sqrt{x}}{(1 + x)^{n + 1}} \re\!\Bigl(g\bigl(z_c(1 + x)\bigr)\, e^{-i n\theta}\Bigr)\, dx, \\
+  I_{\mathrm{real}}(n, \sigma) &:= \frac{1}{2\pi u} \int_{r_1}^{r_2} \frac{\lvert 1 - r / z_c \rvert\,\sqrt{(r/r_1 - 1)(1 - r/r_2)}}{r^{n + 2} (s r - 1)}\, dr \;>\; 0.
+\end{align*}
+Separating $g(z_c(1 + x)) = g(z_c) + (g(z_c(1 + x)) - g(z_c))$ splits $I_{\mathrm{cpx}}(n, \sigma) = M_n(\sigma) + (I_{\mathrm{cpx}}(n, \sigma) - M_n(\sigma))$ with leading oscillatory main term
+\begin{equation}\label{eq:Mmain}
+  M_n(\sigma) \;:=\; 2 \alpha_n R^{-n} |g(z_c)| \cos\bigl(\Phi_n(\sigma)\bigr),
+  \qquad \Phi_n(\sigma) \;:=\; n\theta(\sigma) + \psi(\sigma).
+\end{equation}
+\end{theorem}
+\begin{proof}
+By~\eqref{eq:b132-quad} and~\eqref{eq:rat-id}, on $|z| < (4s)^{-1}$ the generating function admits the rationalized form
+\[
+  B(-u, z) \;=\; \frac{2(s^2 z^2 - s z + 1)}{\sqrt{\Delta(z, s)} + P_{\mathrm{lin}}(z, s)}.
+\]
+At $z = 1/s$, $\Delta(1/s, s) = (u/s)^2 = P_{\mathrm{lin}}(1/s, s)^2$ with $P_{\mathrm{lin}}(1/s, s) = u/s > 0$, so the denominator equals $2u/s > 0$ and the apparent pole at $z = 1/s$ is removable with $B_{\mathrm{ext}}(-u, 1/s) = s/u$.
+
+In logarithmic coordinates $z = e^{w}$ ($w = \xi + i\eta$), partition the strip $[\ln \varepsilon, \ln M] \times [-\pi, \pi]$ (for small $\varepsilon < \min(R, (4s)^{-1})$ and large $M > r_2$) into four closed rectangles with $\eta$-intervals $[-\pi, -\theta]$, $[-\theta, 0]$, $[0, \theta]$, $[\theta, \pi]$. To avoid principal-branch discontinuities along the negative real axis on the closed edges of Rectangles~2 and~4, define rotated half-plane square roots
+\[
+  \mathrm{sqrt}_{\mathrm{upper}}(w) := e^{i\pi/4} (-i w)^{1/2} \quad (\im w \ge 0), \qquad
+  \mathrm{sqrt}_{\mathrm{lower}}(w) := e^{-i\pi/4} (i w)^{1/2} \quad (\im w \le 0),
+\]
+which agree with the principal square root on the open half-planes and extend continuously (\texttt{ContinuousOn}) to the entire closed rectangles. Applying the rectangle Cauchy--Goursat theorem of Mathlib4 to $B_{\mathrm{ext}}(-u, e^w)\, e^{-n w}$ on each of the four rectangles and summing cancels the seams along $\eta = \pm\pi$ (by $2\pi i$-periodicity), cancels the portions $\xi < \ln r_1$ along $\eta = 0$ and $\xi < \ln R$ along $\eta = \pm\theta$, leaves the inner circle integral equal to $2\pi i\, B_n(-u; 132)$, and yields an outer boundary integral bounded by $O(M^{-n}) \to 0$ as $M \to \infty$ (since $n \ge 1$ and $B_{\mathrm{ext}}(z) = O(1)$ at $\infty$). Evaluating the exact sign flips across the branch cuts along $[r_1, r_2]$ and $z_c[1, \infty)$ (plus its conjugate $\bar{z}_c[1, \infty)$) yields~\eqref{eq:two-cut}. Evaluating the constant-$g(z_c)$ integral via $J_n(0, 0) = 1$ and $-\re(g(z_c) e^{-in\theta}) = |g(z_c)| \cos(n\theta + \psi)$ gives~\eqref{eq:Mmain}.
+\end{proof}
+
+% =====================================================================
+\section{Algebraic Envelopes, Certified Boxes, and Main Theorem~1A (\texorpdfstring{$n \ge 60$}{n >= 60})}\label{sec:bounds}
+% =====================================================================
+
+Set $w(x) := g(z_c(1 + x))/g(z_c)$ for $x \ge 0$. Because both $g(z_c(1 + x))$ and $g(z_c)$ lie in the open fourth quadrant (Proposition~\ref{prop:phase}), their ratio satisfies $\re w(x) > 0$.
+
+\begin{lemma}[Three-line square-root bound and denominator wedge]\label{lem:sqrt-wedge}
+For every $w \in \C$ with $\re w \ge 0$,
+\begin{equation}\label{eq:sqrt-bound}
+  |w - 1| \;\le\; \frac{1}{2}|w^2 - 1| + \frac{1}{2}|w^2 - 1|^2.
+\end{equation}
+Moreover, setting $\kappa(\sigma) := -\frac{s z_c}{1 - s z_c}$, we have $\re\kappa(\sigma) \ge -\frac{1}{2}|\kappa(\sigma)|$ for all $\sigma \in \R$ (and $\re\kappa(\sigma) > 0$ for $\sigma \ge 0$). Writing $\ell_0 := -\frac{z_c}{\bar{z}_c - z_c}$, $\ell_1 := -\frac{z_c}{r_1 - z_c}$, $\ell_2 := -\frac{z_c}{r_2 - z_c}$, and defining the difference coefficients $d_1 := \ell_0 + \ell_1 + \ell_2 - 2 - 2\kappa$, $d_2 := \ell_0\ell_1 + \ell_0\ell_2 + \ell_1\ell_2 - 1 - 4\kappa - \kappa^2$, $d_3 := \ell_0\ell_1\ell_2 - 2\kappa - 2\kappa^2$ so that
+\[
+  w(x)^2 - 1 \;=\; \frac{d_1 x + d_2 x^2 + d_3 x^3 - \kappa^2 x^4}{(1 + x)^2(1 + \kappa x)^2},
+\]
+the algebraic envelope quantities
+\begin{align*}
+  A(\sigma) &:= \begin{cases} \frac{4}{3}|d_1(\sigma)|, & \sigma < 0, \\ |d_1(\sigma)|, & \sigma \ge 0, \end{cases}
+  &
+  Q(\sigma) &:= \begin{cases} \frac{4}{3}|d_2(\sigma)| + \frac{|d_3(\sigma)|}{|\kappa(\sigma)|} + \frac{4}{3}, & \sigma < 0, \\ |d_2(\sigma)| + \frac{|d_3(\sigma)|}{2|\kappa(\sigma)|} + 1, & \sigma \ge 0 \end{cases}
+\end{align*}
+satisfy $|w(x)^2 - 1| \le \frac{A(\sigma) x + Q(\sigma) x^2}{(1 + x)^2}$ for all $x \ge 0$.
+\end{lemma}
+\begin{proof}
+Since $\re w \ge 0$, $|w + 1|^2 = |w|^2 + 2\re w + 1 \ge 1$, so $|w + 1| \ge 1$ and also $|w + 1| = |2 + (w - 1)| \ge 2 - |w - 1|$. Thus $|w - 1| = \frac{|w^2 - 1|}{|w + 1|} \le |w^2 - 1|$, and
+\[
+  2|w - 1| \;\le\; |w - 1|(|w + 1| + |w - 1|) \;=\; |w^2 - 1| + |w - 1|^2 \;\le\; |w^2 - 1| + |w^2 - 1|^2,
+\]
+proving~\eqref{eq:sqrt-bound}. For the wedge, since $1 - s z_c = -\sqrt{u}\, z_c\, Y$ with $Y := (\sqrt{u} + \sigma) + i d_c$, we obtain $\kappa = \frac{s}{\sqrt{u}\, Y}$ and $\re\kappa = \frac{(s/\sqrt{u})(\sqrt{u} + \sigma)}{|Y|^2}$. Whenever $\sqrt{u} + \sigma \ge 0$, we have $\re\kappa \ge 0$ immediately (and strictly $\re\kappa > 0$ for $\sigma \ge 0$, since $\sqrt{u} + \sigma > 0$). Whenever $\sqrt{u} + \sigma < 0$ (which requires $\sigma < 0$), we have $0 < -(\sqrt{u} + \sigma) < |\sigma|$, so $3(\sqrt{u} + \sigma)^2 < 3\sigma^2 < 2c + \tau + 2 = d_c^2$, yielding $2|\sqrt{u} + \sigma| < |Y|$ and hence $\re\kappa \ge -\frac{1}{2}|\kappa|$ globally. Consequently $|1 + \kappa x|^2 \ge 1 - |\kappa| x + |\kappa|^2 x^2 \ge \frac{3}{4}$ globally (and $\ge 1$ for $\sigma \ge 0$), while $|\kappa| x / |1 + \kappa x|^2 \le 1$ (and $\le \frac{1}{2}$ for $\sigma \ge 0$) and $|\kappa|^2 x^2 / |1 + \kappa x|^2 \le \frac{4}{3}$ (and $\le 1$ for $\sigma \ge 0$), bounding $|w(x)^2 - 1|$ term-by-term by $(A x + Q x^2)/(1 + x)^2$.
+\end{proof}
+
+\begin{proposition}[Complex-cut and real-cut remainder bounds]\label{prop:rem-bounds}
+Define $y_m := r_2/r_1 - 1 > 0$,
+\[
+  K_A(\sigma) := \frac{\sqrt{y_m}\,|r_1 - z_c|}{4 u |g(z_c)| r_1}, \qquad
+  K_B(\sigma) := \frac{\sqrt{y_m}}{4 u |g(z_c)|}, \qquad
+  M_0(\sigma) := \frac{s\sqrt{y_m}\,|r_1 - z_c|}{2 u |g(z_c)|(s r_1 - 1)},
+\]
+and the dimensionless relative remainder envelope
+\begin{multline}\label{eq:eB-def}
+  e_B(n, \sigma) \;:=\; \frac{1}{2}\Bigl(A J_n(1, 2) + Q J_n(2, 2) + A^2 J_n(2, 4) + 2 A Q J_n(3, 4) + Q^2 J_n(4, 4)\Bigr) \\
+  +\; \Bigl(\frac{R}{r_1}\Bigr)^n \cdot
+  \begin{cases}
+    (2n - 1) K_A(\sigma) + K_B(\sigma), & \sigma < 0, \\
+    \frac{1}{2} M_0(\sigma), & \sigma \ge 0.
+  \end{cases}
+\end{multline}
+Then for every $n \ge 2$ and $\sigma \in \R$, $\bigl|B_n(-u(\sigma); 132) - M_n(\sigma)\bigr| \le \bigl(2\alpha_n R^{-n} |g(z_c)|\bigr)\, e_B(n, \sigma)$.
+\end{proposition}
+\begin{proof}
+Inserting Lemma~\ref{lem:sqrt-wedge} into the complex-cut remainder from Theorem~\ref{thm:two-cut} and integrating each power of $x$ via~\eqref{eq:Jbeta-def} yields the first line of~\eqref{eq:eB-def}. For $I_{\mathrm{real}}(n, \sigma)$, substitute $r = r_1(1 + y)$ ($y \in [0, y_m]$):
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item For $\sigma < 0$, the denominator satisfies $s r_1(1 + y) - 1 > s r_1 y$, canceling the apparent $u \to 0^+$ pole, while $|r_1(1 + y) - z_c| \le |r_1 - z_c| + r_1 y$ and $\sqrt{y_m - y} \le \sqrt{y_m}$. Under $y = \tan^2\varphi$, the full $[0, \infty)$ Beta integrals evaluate to $\int_0^\infty \frac{dy}{\sqrt{y}(1 + y)^{n+2}} = \pi(2n + 1)\alpha_{n+1} \le \pi(2n - 1)\alpha_n$ and $\int_0^\infty \frac{\sqrt{y}\, dy}{(1 + y)^{n+2}} = \pi\alpha_{n+1} \le \pi\alpha_n$ (using $\alpha_{n+1} = \frac{2n - 1}{2n + 2}\alpha_n$), yielding $(R/r_1)^n ((2n - 1) K_A + K_B)$.
+  \item For $\sigma \ge 0$, rewriting $\frac{r - z_c}{s r - 1} = \frac{1}{s}\bigl(1 + \frac{1 - s z_c}{s r - 1}\bigr)$ and using $\re(1 - s z_c) > 0$ on $\sigma \ge 0$ shows immediately that both $\sqrt{y_m - y}$ and $|r - z_c|/(s r - 1)$ are decreasing for $r \in [r_1, r_2]$. Under $y = \tan^2\varphi$, the resulting integral is bounded by its value at $r = r_1$ times $\int_0^{\pi/2} 2\sin^2\varphi \cos^{2n}\varphi\, d\varphi = 2 W(0, n) = \pi \alpha_{n+1} < \pi \alpha_n$, yielding $(2\alpha_n R^{-n} |g(z_c)|)(R/r_1)^n \cdot \frac{1}{2} M_0(\sigma)$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[Three-regime uniform algebraic bounds]\label{prop:regimes}
+Across all $\sigma \in \R$, the quantities $A, Q, K_A, K_B, \frac{1}{2}M_0, R/r_1, \sin\theta, |\cot\theta|, \cos\theta$ satisfy the explicit uniform bounds in Table~\ref{tab:regimes}.
+\end{proposition}
+\begin{proof}
+Using the $d_r$-elimination identities~\eqref{eq:gzc-norm} and the tail radical sandwiches~\eqref{eq:S1-S4}, all six envelope functions are bounded analytically on the infinite tails $\sigma \le -10$ and $\sigma \ge 4$. On the compact core $\sigma \in [-10, 4]$, we enclose $\tau, c, \sqrt{u}, u, s, d_r, d_c, R, \sin\theta, \cos\theta$ and the algebraic envelope numerators/denominators using sound fixed-scale pure-integer interval arithmetic (\texttt{ZIv} / \texttt{FerrariZBox}, scale $S = 4096$). Thirteen certified partition boxes (\texttt{cert\_M2} through \texttt{cert\_Rb}, verified strictly by kernel \texttt{decide} with zero \texttt{native\_decide}) cover $[-10, 4]$ completely and merge with the analytic tails to yield all seven rows of Table~\ref{tab:regimes}.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Verified uniform algebraic envelope bounds across all $\sigma \in \R$ (\texttt{BigDescentBoxes.lean}).}\label{tab:regimes}
+\smallskip
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Regime & $A \le$ & $Q \le$ & Real-cut coeff. & $1 - R/r_1$ or $R/r_1$ & $\sin\theta$ & $|\cot\theta| \le$ & Extra \\
+\midrule
+$\mathsf{L}$ ($\sigma \le -3$) & $2.15$ & $\frac{0.62}{\sin^2\theta} + \frac{3.60}{\sin\theta}$ & $K_A \le 0.35\sin\theta$, $K_B \le 0.31$ & $[0.535, 0.605]\sin\theta$ & $\le 0.092$ & --- & $\sin^3\theta \ge 2.45 u$ \\
+$\mathsf{ML}$ ($[-3, -\frac{3}{2}]$) & $2.20$ & $\frac{0.68}{\sin^2\theta} + \frac{4.60}{\sin\theta}$ & $K_A \le 0.35\sin\theta$, $K_B \le 0.31$ & $[0.500, 0.605]\sin\theta$ & $[0.0865, 0.270]$ & --- & --- \\
+$\mathsf{M1}$ ($[-\frac{3}{2}, -\frac{1}{2}]$) & $2.45$ & $26.0$ & $K_A \le 0.21$, $K_B \le 0.31$ & $R/r_1 \in [0.670, 0.868]$ & $\ge 0.248$ & $3.90$ & $\cos\theta \in [0.71, 0.985]$ \\
+$\mathsf{M2}$ ($[-\frac{1}{2}, 0]$) & $2.75$ & $10.2$ & $K_A \le 0.30$, $K_B \le 0.31$ & $R/r_1 \in [0.595, 0.702]$ & $\ge 0.640$ & $1.14$ & $\cos\theta \in [0.34, 0.755]$ \\
+$\mathsf{M3}$ ($[0, 1]$) & $2.75$ & $7.6$ & $\frac{1}{2}M_0 \le 1.85$ & $R/r_1 \in [0.590, 0.750]$ & $\ge 0.880$ & $0.42$ & $\cos\theta \in [-0.40, 0.39]$ \\
+$\mathsf{M4}$ ($[1, 2]$) & $3.02$ & $8.5$ & $\frac{1}{2}M_0 \le 0.70$ & $R/r_1 \in [0.715, 0.878]$ & $\ge 0.860$ & $0.49$ & $\cos\theta \in [-0.44, -0.23]$ \\
+$\mathsf{R}$ ($\sigma \ge 2$) & $3.15$ & $9.20$ & $\frac{1}{2}M_0 \le 0.58$ & $\ge 1.32\sin(\frac{2\pi}{3}-\theta)$ & $\ge 0.866$ & $0.58$ & $|\cos\theta| \le \frac{1}{2}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{proof}[Proof of Main Theorem~1A for $n \ge 60$]
+For $n \ge 60$, let $d := d_n = \lfloor (2n - 2)/3 \rfloor \ge 39$. Since $\theta$ sweeps $(0, 2\pi/3)$ continuously and $\psi \in (-\pi, -\frac{\pi}{2})$ is continuous with $\psi > -\frac{2\pi}{3}$ on $\sigma \ge 2$, the continuous phase $\Phi_n(\sigma) = n\theta(\sigma) + \psi(\sigma)$ sweeps $(-\pi, \frac{2n - 2}{3}\pi) \supseteq (-\pi, d\pi)$. For each interior fence $j \in \{1, \dots, d - 1\}$, let $\sigma_j^{\mathrm{lo}} := \inf\{\sigma : \Phi_n(\sigma) \ge j\pi\}$ and $\sigma_j^{\mathrm{hi}} := \sup\{\sigma : \Phi_n(\sigma) \le j\pi\}$, and let $\sigma_{\mathrm{hi}} := \inf\{\sigma : \Phi_n(\sigma) \ge (d - \frac{3}{10})\pi\}$. Because $\operatorname{osc}(\psi) < \frac{\pi}{2} < \frac{7}{10}\pi$ and $\theta$ is strictly increasing, we have $\sigma_1^{\mathrm{lo}} \le \sigma_1^{\mathrm{hi}} < \sigma_2^{\mathrm{lo}} \le \dots < \sigma_{d-1}^{\mathrm{hi}} < \sigma_{\mathrm{hi}}$ without needing $\psi'$.
+
+At every $\sigma$ with $\pi \le \Phi_n(\sigma) \le (d - \frac{3}{10})\pi$:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item If $\sigma \le -3$ (Regime~$\mathsf{L}$), then $n\theta = \Phi_n - \psi > \frac{3\pi}{2}$ and $\sin\theta \ge 0.998\,\theta$ on $(0, 0.095)$ give $S := n\sin\theta \ge 4.70$. Using $(R/r_1)^n \le e^{-0.535 S}$ and monotonicity of $e^{-g S}(2 K_A S + K_B)$ (via $1 + x \le e^x$) and $J_n(k, p)$ in $n \ge 60$ gives $e_B(n, \sigma) < 0.55 < \cos(\frac{3\pi}{10})$.
+  \item On $\mathsf{ML}, \mathsf{M1}\text{--}\mathsf{M4}$, Table~\ref{tab:regimes} immediately gives $e_B(n, \sigma) < 0.55$.
+  \item If $\sigma \ge 2$ (Regime~$\mathsf{R}$), then $\psi > -\frac{2\pi}{3}$ and $3d \le 2n - 2$ imply $n(\frac{2\pi}{3} - \theta) > \frac{3\pi}{10}$, so $\sin\phi \ge 0.98\phi$ on $(0, 0.32)$ gives $n\sin(\frac{2\pi}{3} - \theta) \ge 0.90$, $(R/r_1)^n \le e^{-1.32 \cdot 0.90} < e^{-1} \le \frac{2}{5}$, and $e_B(n, \sigma) < 0.55 < \cos(\frac{3\pi}{10})$ (tightened further to $(R/r_1)^n \le 0.31$ and $e_B \le 0.25$ in Section~\ref{subsec:Dn}).
+\end{itemize}
+Consequently, $(-1)^j B_n(-u(\sigma_j^{\mathrm{lo}}); 132) > 0$ and $(-1)^j B_n(-u(\sigma_j^{\mathrm{hi}}); 132) > 0$ for all $1 \le j \le d - 1$, while $B_n(0; 132) = n > 0$ and $(-1)^d B_n(-u(\sigma_{\mathrm{hi}}); 132) > 0$ (since $\cos((d - \frac{3}{10})\pi) = (-1)^d \cos(\frac{3\pi}{10})$ with $\cos(\frac{3\pi}{10}) > 0.55 > e_B$). Since $-u(\sigma)$ is strictly decreasing in $\sigma$, the intermediate value theorem yields $d$ distinct negative roots $t_0 < t_1 < \dots < t_{d-1} < 0$ (accounting for all $\deg B_n = d$ roots), with each root $t_i = -u(\sigma_i)$ trapped strictly in $\Phi_n(\sigma_i) \in ((d - i - 1)\pi, (d - i)\pi)$ for $i < d - 1$, $\Phi_n(\sigma_{d-1}) < \pi$, and $\Phi_n(\sigma_i) < (d - \frac{3}{10})\pi$ globally.
+\end{proof}
+
+% =====================================================================
+\section{Strict Consecutive Interlacing for \texorpdfstring{$\{132\}$}{\{132\}} and Finite Certificates}\label{sec:interlacing}
+% =====================================================================
+
+\subsection{The \texorpdfstring{$90^\circ$}{90-degree} Operator \texorpdfstring{$D_n$}{Dn} and Two-Range Antitone Closure (\texorpdfstring{$n \ge 60$}{n >= 60})}\label{subsec:Dn}
+
+To certify the strict sign of $B_{n+1}(-u(\sigma_i); 132)$ at every root $-u(\sigma_i)$ of $B_n(t; 132)$, introduce the $90^\circ$-rotated linear combination
+\begin{equation}\label{eq:Dop-def}
+  D_n(\sigma) \;:=\; \frac{R(\sigma)\, B_{n+1}(-u(\sigma); 132) - \frac{\alpha_{n+1}}{\alpha_n}\cos\theta(\sigma)\, B_n(-u(\sigma); 132)}{\sin\theta(\sigma)}.
+\end{equation}
+At any root $t = -u(\sigma)$ of $B_n$, the second term vanishes so $D_n(\sigma) = \frac{R(\sigma)}{\sin\theta(\sigma)} B_{n+1}(-u(\sigma); 132)$ shares the exact sign of $B_{n+1}(-u(\sigma); 132)$. Inserting Theorem~\ref{thm:two-cut} decomposes $D_n(\sigma) = D_{\mathrm{cpx}}(n, \sigma) + D_{\mathrm{real}}(n, \sigma)$ with leading oscillatory term
+\[
+  D_{\mathrm{main}}(n, \sigma) \;:=\; -2 \alpha_{n+1} R^{-n} |g(z_c)| \sin\bigl(\Phi_n(\sigma)\bigr).
+\]
+Observe the key geometric mechanism: if $B_n(-u(\sigma)) = 0$, then $|M_n(\sigma)| = |B_n - M_n| \le \mathrm{Amp}_n\, e_B$, so $|\cos\Phi_n| \le e_B$ and hence $|\sin\Phi_n| \ge \sqrt{1 - e_B^2}$. Therefore, whenever
+\begin{equation}\label{eq:circle-cond}
+  e_B(n, \sigma)^2 + e_D(n, \sigma)^2 \;<\; 1,
+\end{equation}
+we have $e_D(n, \sigma) < \sqrt{1 - e_B(n, \sigma)^2} \le |\sin\Phi_n(\sigma)|$, forcing $D_n(\sigma)$ (and hence $B_{n+1}(-u(\sigma))$) to have the exact strict sign of $-\sin\Phi_n(\sigma)$!
+
+\begin{lemma}[Exact $D_{\mathrm{cpx}}$ and cancellation-preserving $D_{\mathrm{real}}$ bounds]\label{lem:eD-bound}
+For every $n \ge 2$ and $\sigma \in \R$, write $\frac{\alpha_{n+1}}{\alpha_n} = \frac{2n - 1}{2n + 2}$,
+\[
+  J_n^D(\sigma; k, p) := \Bigl(\frac{2n + 2}{2n - 1} + \frac{3|\cot\theta|}{2n - 1}\Bigr) J_n(k, p + 1) + |\cot\theta|\, J_n(k + 1, p + 1),
+\]
+and define the relative error envelope
+\begin{multline}\label{eq:eD-def}
+  e_D(n, \sigma) := \frac{1}{2}\Bigl(A J_n^D(1, 2) + Q J_n^D(2, 2) + A^2 J_n^D(2, 4) + 2 A Q J_n^D(3, 4) + Q^2 J_n^D(4, 4)\Bigr) \\
+  + \begin{cases}
+      \left|\frac{\frac{2n + 2}{2n - 1}\frac{R}{r_1} - \cos\theta}{\sin\theta}\right| \Bigl(\frac{R}{r_1}\Bigr)^n\bigl((2n - 1) K_A + K_B\bigr)
+      + \frac{(R/r_1)^{n+1}}{\sin\theta}\Bigl(K_A + \frac{3}{2(n+2)} K_B\Bigr), & \sigma < 0, \\[6pt]
+      \frac{\max\bigl(\frac{2n + 2}{2n - 1}\frac{R}{r_1} - \min(0, \cos\theta),\, |\cos\theta|\bigr)}{\sin\theta}
+      \Bigl(\frac{R}{r_1}\Bigr)^n \frac{M_0}{2}, & \sigma \ge 0.
+    \end{cases}
+\end{multline}
+Then $\bigl|D_n(\sigma) - D_{\mathrm{main}}(n, \sigma)\bigr| \le \bigl(2\alpha_{n+1} R^{-n} |g(z_c)|\bigr)\, e_D(n, \sigma)$.
+\end{lemma}
+\begin{proof}
+In the complex-cut integral, splitting the kernel as
+\[
+  \frac{e^{-i\theta}}{1 + x} - \frac{2n - 1}{2n + 2}\cos\theta
+  \;=\; \frac{-i\sin\theta}{1 + x} + \cos\theta\,\frac{3 - (2n - 1)x}{(2n + 2)(1 + x)}
+\]
+divides cleanly by $\sin\theta$ and scales by $\alpha_n/\alpha_{n+1} = \frac{2n+2}{2n-1}$, yielding the $J_n^D$ bound via Lemma~\ref{lem:sqrt-wedge}. For the real cut on $\sigma < 0$, keeping $I_{\mathrm{real}}(n+1)$ and $I_{\mathrm{real}}(n)$ under \emph{one} integral via
+\[
+  \frac{R}{r_1(1 + y)} - \frac{\alpha_{n+1}}{\alpha_n}\cos\theta
+  \;=\; \Bigl(\frac{R}{r_1} - \frac{\alpha_{n+1}}{\alpha_n}\cos\theta\Bigr) - \frac{R}{r_1}\frac{y}{1 + y}
+\]
+preserves the first-order cancellation as $\theta \to 0^+$ (where $1 - R/r_1 = \Theta(\sin\theta)$ and $1 - \cos\theta = O(\sin^2\theta)$), giving the two terms in the $\sigma < 0$ branch of~\eqref{eq:eD-def}. On $\sigma \ge 0$, the scalar factor inside the integral is bounded uniformly on $y \ge 0$ between $-\cos\theta$ and $\frac{2n+2}{2n-1}\frac{R}{r_1} - \cos\theta$, giving the $\sigma \ge 0$ branch.
+\end{proof}
+
+\begin{lemma}[Derivative-free Vieta left-endpoint trapping]\label{lem:vieta-trap}
+For every $n \ge 60$ and every root $r = -u(\sigma)$ of $B_n(t; 132)$,
+\[
+  u(\sigma) \;\ge\; \frac{24}{n^2 (n + 2)},
+  \qquad\text{and}\qquad
+  \Phi_n(\sigma) \;>\; 0.
+\]
+\end{lemma}
+\begin{proof}
+Since $B_n(t) = B_n(0) \prod_{i=0}^{d-1}(1 - t/r_i)$ with all $r_i < 0$, Vieta's formula gives
+\[
+  \frac{1}{u(\sigma)} \;=\; \frac{1}{|r|} \;\le\; \sum_{i=0}^{d-1} \frac{1}{|r_i|} \;=\; \frac{[t^1] B_n(t)}{B_n(0)} \;=\; \frac{(n - 1)(n - 2)(n + 5)}{24} \;<\; \frac{n^2(n + 2)}{24}
+\]
+(as $n^2(n + 2) - (n - 1)(n - 2)(n + 5) = 13n - 10 > 0$ for $n \ge 1$), proving $u(\sigma) \ge \frac{24}{n^2(n+2)}$. If $\sigma \le -3$, Table~\ref{tab:regimes} gives $\sin^3\theta \ge 2.45 u \ge \frac{2.45 \cdot 24}{n^2(n + 2)}$, so $(n\sin\theta)^3 \ge \frac{58.8\, n}{n + 2} \ge \frac{58.8 \cdot 60}{62} > 3.846^3$ (and $\ge \frac{58.8 \cdot 75}{77} > 3.854^3$ for $n \ge 75$). Thus $n\theta > n\sin\theta \ge 3.846 > \pi$. If $\sigma > -3$, then $\sin\theta \ge 0.0865$ gives $n\theta > 60 \cdot 0.0865 = 5.19 > \pi$. In both cases, $\psi(\sigma) > -\pi$ (Proposition~\ref{prop:phase}) yields $\Phi_n(\sigma) = n\theta + \psi > 0$.
+\end{proof}
+
+\begin{proof}[Proof of Main Theorem~1B for $n \ge 60$]
+By the proof of Main Theorem~1A and Lemma~\ref{lem:vieta-trap}, every root $t_i = -u(\sigma_i)$ ($0 \le i < d_n$) of $B_n(t; 132)$ satisfies $\Phi_n(\sigma_i) \in ((d_n - i - 1)\pi, (d_n - i)\pi)$ and $\Phi_n(\sigma_i) < (d_n - \frac{3}{10})\pi$, while whenever $\sigma_i \le -3$ we have $S := n\sin\theta(\sigma_i) \ge 3.846$ for $60 \le n \le 74$ and $S \ge 3.854$ for $n \ge 75$.
+
+On each regime of Table~\ref{tab:regimes}, monotonicity of $J_n(k, p)$ and $n^k J_n(k, p)$ together with the Taylor exponential upper bounds $\exp(-x) \le \bigl(\sum_{j=0}^{m-1} x^j/j!\bigr)^{-1}$ and $e^{-g S}(2 K_A S + K_B)$ decreasing in $S$ yields the certified rational caps in Table~\ref{tab:interlacing-caps}, establishing $e_B(n, \sigma_i)^2 + e_D(n, \sigma_i)^2 < 1$ across all regimes simultaneously for every $n \ge 60$. (Splitting Regime~$\mathsf{L}$ at $S = 4.8$ and $n \in [60, 74]$ vs.\ $n \ge 75$ exploits the exact finite-$n$ cap $n^k J_n(k, p) \le 74^k J_{74}(k, p)$ on $[60, 74]$ and the improved Vieta threshold $S \ge 3.854$ on $[75, \infty)$.)
+
+Hence at every root $t_i = -u(\sigma_i)$, $D_n(\sigma_i)$ has the strict sign of $-\sin\Phi_n(\sigma_i)$, which is $(-1)^{d_n - i}$ on $((d_n - i - 1)\pi, (d_n - i)\pi)$. Therefore $(-1)^{d_n - i} B_{n+1}(t_i; 132) > 0$ for all $0 \le i < d_n$, and Lemma~\ref{lem:sign-interlace} yields $B_n(t; 132) \precstrict B_{n+1}(t; 132)$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Verified antitone caps certifying $e_B(n, \sigma)^2 + e_D(n, \sigma)^2 < 1$ for all $n \ge 60$ (\texttt{BigDescentInterlacing.lean}).}\label{tab:interlacing-caps}
+\smallskip
+\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Regime & Domain & $e_B \le$ & $e_D \le$ & Exact cap $e_B^2 + e_D^2 \le$ \\
+\midrule
+$\mathsf{La}$ ($60 \le n \le 74$) & $\sigma \le -3,\; 3.846 \le S \le 4.8$ & $627/1000$ & $770/1000$ & $986029/1000000 = 0.986029 < 1$ \\
+$\mathsf{La}$ ($n \ge 75$) & $\sigma \le -3,\; 3.854 \le S \le 4.8$ & $616/1000$ & $762/1000$ & $9601/10000 = 0.9601 < 1$ \\
+$\mathsf{Lb}$ ($n \ge 60$) & $\sigma \le -3,\; S \ge 4.8$ & $47/100$ & $58/100$ & $5573/10000 = 0.5573 < 1$ \\
+$\mathsf{ML}$ ($n \ge 60$) & $-3 \le \sigma \le -\frac{3}{2}$ ($S \ge 5.19$) & $48/100$ & $58/100$ & $1417/2500 = 0.5668 < 1$ \\
+$\mathsf{M1}$ ($n \ge 60$) & $-\frac{3}{2} \le \sigma \le -\frac{1}{2}$ & $32/100$ & $45/100$ & $3049/10000 = 0.3049 < 1$ \\
+$\mathsf{M2}$ ($n \ge 60$) & $-\frac{1}{2} \le \sigma < 0$ & $45/100$ & $35/100$ & $13/40 = 0.3250 < 1$ \\
+$\mathsf{M3}$ ($n \ge 60$) & $0 \le \sigma \le 1$ & $10/100$ & $15/100$ & $13/400 = 0.0325 < 1$ \\
+$\mathsf{M4}$ ($n \ge 60$) & $1 \le \sigma \le 2$ & $10/100$ & $15/100$ & $13/400 = 0.0325 < 1$ \\
+$\mathsf{R}$ ($n \ge 60$) & $\sigma \ge 2,\; \Phi_n \le (d_n - \frac{3}{10})\pi$ & $25/100$ & $40/100$ & $89/400 = 0.2225 < 1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Pure-Natural-Number Finite Certificates (\texorpdfstring{$0 \le n \le 59$}{0 <= n <= 59})}\label{subsec:finite-certs}
+
+\begin{proof}[Completion of Main Theorems~1A and~1B for $n \le 59$]
+Base cases $B_0 = 1$, $B_1 = 1$, $B_2 = 2$, and $B_3 = 3 + 2t$ follow directly from $\fS_n(132)$ enumeration, giving simple negative roots for $n \in \{0, 1, 2, 3\}$ and $B_2 \precstrict B_3$ (root $-\frac{3}{2}$ of $B_3$). For $3 \le n \le 59$, the memoized natural-number dynamic program \texttt{dp132Table 60} computes the exact coefficient lists of $(B_n, \bar{B}_n)$ via~\eqref{eq:bbar-rec}--\eqref{eq:b132-rec}. Given a non-negative integer polynomial $P(t) = \sum_{k=0}^{d} c_k t^k$ and positive integers $p, q$, the pure-$\N$ homogeneous Horner evaluator \texttt{natHomEval} produces $(E, O, q^{d+1}) \in \N^3$ such that
+\[
+  E - O \;=\; q^{d+1}\, P(-p/q),
+\]
+so $P(-p/q) > 0 \iff O < E$ and $P(-p/q) < 0 \iff E < O$ with zero signed integers, zero rational division, and zero \texttt{native\_decide}.
+
+For each $n \in \{3, \dots, 59\}$, we supply a strictly decreasing sequence of $d_n + d_{n+1} - 1$ positive rationals $p_j/q_j$ ($2{,}223$ total brackets across all $57$ pairs; maximum numerator $p = 3{,}707$ [12 bits], maximum denominator $q = 6{,}356$ [13 bits]) whose negative values $-p_j/q_j$ strictly separate and interlace all roots of $B_n$ and $B_{n+1}$ simultaneously by alternating signs. A single kernel \texttt{rfl} proof (\texttt{cert\_all\_3\_59}) verifies all $2{,}223$ inequalities, and soundness (\texttt{checkPairCert\_sound}) lifts them to simple negative roots for $B_n, B_{n+1}$ and $B_n \precstrict B_{n+1}$ for all $3 \le n \le 59$. Combining $n \le 59$ with $n \ge 60$ and Proposition~\ref{prop:revcomp} completes Theorem~\ref{thm:main1}.
+\end{proof}
+
+% =====================================================================
+\section{Resolution of the Non-Trivial Two-Pattern Class \texorpdfstring{$\{231, 321\}$}{\{231, 321\}}}\label{sec:231-321}
+% =====================================================================
+
+Note that while prior work on trinomial generating functions~\cite{Tran2014} treats constant or symmetric numerators, the generating function $B(t, x; 231, 321) = \frac{1 - x}{1 - 2x + (1 - t)x^3}$ carries the asymmetric numerator $1 - x$; moreover, we need both the sharp root bound $< -\frac{5}{27}$ and strict consecutive interlacing for all $n \ge 3$.
+
+\begin{proof}[Proof of Main Theorem~2 (Theorem~\ref{thm:main2})]
+By Proposition~\ref{prop:revcomp}, $B_n(t; 231, 321) = B_n(t; 312, 321)$; we work with $\{312, 321\}$ and write $B_n(t) := B_n(t; 312, 321)$.
+
+\textbf{Step 1 (Direct recurrence, {\cite[Theorem~3.10]{ERZ26}}).}
+In any $\pi \in \fS_{n+1}(312, 321)$ ($n \ge 1$), the final entry $\pi_{n+1}$ determines the tail structure completely: either $\pi_{n+1} = n + 1$ (contributing $B_n(t)$), or $\pi_{n+1} = n$ with $\pi_n = n + 1$ (no big descent at $(n + 1, n)$, contributing $B_{n-1}(t)$), or $\pi_{n+1} = v + 1$ for some $0 \le v \le n - 2$. In this third case, every entry greater than $v + 1$ must appear to the left of $v + 1$ in strictly increasing order and after all entries $\le v$ (otherwise a $312$ or $321$ pattern arises), so $\pi$ has the unique block form $\sigma \cdot (v + 2, \dots, n, n + 1, v + 1)$ with $\sigma \in \fS_v(312, 321)$ and a single new big descent $(n + 1, v + 1)$ at the final step, yielding
+\[
+  B_{n+1}(t) \;=\; B_n(t) + B_{n-1}(t) + t \sum_{v=0}^{n-2} B_v(t) \qquad (n \ge 1).
+\]
+Differencing $B_{n+3} - B_{n+2}$ immediately gives the order-$3$ recurrence
+\begin{equation}\label{eq:b231-rec}
+  B_{n+3}(t) \;=\; 2 B_{n+2}(t) - (1 - t) B_n(t) \qquad (n \ge 0),
+\end{equation}
+with $B_0 = 1$, $B_1 = 1$, $B_2 = 2$. Strong induction on~\eqref{eq:b231-rec} and the sum recurrence proves $\deg B_n = \lfloor n/3 \rfloor$, positive leading coefficient, and $B_n(0) = F_{n+1} > 0$ (the $(n + 1)$-st Fibonacci number, via $B_{n+1}(0) = B_n(0) + B_{n-1}(0)$).
+
+\textbf{Step 2 (Depressed-cubic parameterization).}
+For $\theta \in (0, \pi/3)$, define
+\[
+  r_0(\theta) := \frac{4\cos^2\theta - 1}{2} \in \Bigl(0, \frac{3}{2}\Bigr), \quad
+  R(\theta) := \frac{r_0}{2\cos\theta}, \quad
+  z_c := R e^{i\theta}, \quad
+  s(\theta) := \frac{2 r_0 + 1}{r_0^3}, \quad
+  t(\theta) := 1 - s(\theta).
+\]
+As $\theta$ increases from $0$ to $\pi/3$, $r_0(\theta)$ decreases strictly from $\frac{3}{2}$ to $0$, and since $27(2 r_0 + 1) - 32 r_0^3 = (3 - 2 r_0)(4 r_0 + 3)^2 > 0$ on $(0, \frac{3}{2})$, $s(\theta)$ increases strictly from $\frac{32}{27}$ to $+\infty$, so $t(\theta)$ maps $(0, \pi/3)$ strictly decreasingly onto $(-\infty, -\frac{5}{27})$. The cubic $1 - 2z + s z^3$ factors identically as $(1 + z/r_0)(1 - z/z_c)(1 - z/\bar{z}_c)$, and exact partial fractions on $\frac{1 - z}{1 - 2z + s z^3}$ yield
+\begin{equation}\label{eq:b231-exact}
+  B_n(t(\theta)) \;=\; 2\re\!\bigl(c_{\mathrm{cpx}}(\theta)\, z_c^{-n}\bigr) + c_{\mathrm{real}}(\theta)\, (-r_0)^{-n},
+  \qquad c_{\mathrm{cpx}} := \frac{1 - z_c}{3 - 4 z_c},
+  \qquad c_{\mathrm{real}} := \frac{1 + r_0}{3 + 4 r_0},
+\end{equation}
+verified for all $n \ge 0$ by checking $n = 0, 1, 2$ and the recurrence~\eqref{eq:b231-rec}.
+
+\textbf{Step 3 (Exact phase range and Bernstein cancellation).}
+Direct expansion gives $\im((1 - z_c)(3 - 4\bar{z}_c)) = R\sin\theta > 0$ and $\re((1 - z_c)(3 - 4\bar{z}_c)) = \frac{(3 - 2r_0)(3r_0 + 2)}{2(2r_0 + 1)} > 0$, so $\Arg c_{\mathrm{cpx}}(\theta) \in (0, \frac{\pi}{2})$ for all $\theta \in (0, \pi/3)$ with $\lim_{\theta \to 0^+} \Arg c_{\mathrm{cpx}} = \frac{\pi}{2}$ (as $3 - 2r_0 = 4\sin^2\theta \to 0^+$ faster than $\sin\theta$) and $\lim_{\theta \to (\pi/3)^-} \Arg c_{\mathrm{cpx}} = 0$ (as $R \to 0^+$). Writing $\Psi_n(\theta) := n\theta - \Arg c_{\mathrm{cpx}}(\theta)$ (which therefore sweeps $(-\frac{\pi}{2}, \frac{n\pi}{3})$), we have
+\[
+  B_n(t(\theta)) \;=\; 2|c_{\mathrm{cpx}}| R^{-n}\cos(\Psi_n(\theta)) + c_{\mathrm{real}}(-r_0)^{-n},
+\]
+and the $90^\circ$ interlacing combination $D_n^{(231)}(\theta) := \frac{R\, B_{n+1}(t(\theta)) - \cos\theta\, B_n(t(\theta))}{\sin\theta}$ has relative error bounds
+\[
+  e_B(\theta) := \frac{c_{\mathrm{real}}}{2|c_{\mathrm{cpx}}|}\Bigl(\frac{R}{r_0}\Bigr)^n, \qquad
+  e_D(\theta) := e_B(\theta)\, \frac{R/r_0 + \cos\theta}{\sin\theta}.
+\]
+Miraculously, using $R/r_0 = \frac{1}{2\cos\theta}$, $4\cos^2\theta = 2 r_0 + 1$, and $4\sin^2\theta = 3 - 2 r_0$, both singular factors $(3 - 2r_0)$ and $(4r_0 + 3)$ cancel identically:
+\[
+  e_B(\theta)^2 + e_D(\theta)^2 \;=\; \frac{(r_0 + 1)^2}{(2 r_0 + 1)^{n + 1}(1 + r_0 - r_0^2)}.
+\]
+Since $2 r_0 + 1 > 1$ and $1 + r_0 - r_0^2 = \frac{1}{4} + \frac{1}{4}(3 - 2r_0)(2r_0 + 1) > 0$, for every $n \ge 2$ it suffices to prove $(2 r_0 + 1)^3(1 + r_0 - r_0^2) - (r_0 + 1)^2 > 0$ on $(0, \frac{3}{2})$. This holds identically by the exact Bernstein positivity witness
+\begin{equation}\label{eq:bernstein}
+\begin{aligned}
+  (2 r_0 + 1)^3(1 + r_0 - r_0^2) - (r_0 + 1)^2
+  &\;=\; \frac{r_0}{162}\sum_{k=0}^{4} b_k\, (2 r_0)^{4 - k}(3 - 2 r_0)^k \;>\; 0, \\
+  (b_0, b_1, b_2, b_3, b_4) &\;=\; (13, 283, 267, 88, 10),
+\end{aligned}
+\end{equation}
+which retains strict positivity with zero numerical margin loss even as $\theta \to (\pi/3)^-$ ($r_0 \to 0^+$)!
+
+Because $e_B(\theta) < 1$ on $(0, \pi/3)$, the phase fences $\Psi_n(\theta_j) = j\pi$ ($0 \le j \le d_n - 1$, plus the explicit upper fence $j = d_n$ whenever $n \not\equiv 0 \pmod 3$, since $\Psi_n(\theta) \to \frac{n\pi}{3} > d_n\pi$ as $\theta \to (\pi/3)^-$) trap all $d_n = \lfloor n/3 \rfloor$ simple roots strictly inside $(-\infty, -\frac{5}{27})$ with $\Psi_n(\theta_k^*) \in ((k - 1)\pi, k\pi)$. Then $e_B^2 + e_D^2 < 1$ certifies $(-1)^{d_n - i} B_{n+1}(t_i^*) > 0$ at every root $t_i^*$ for $n \ge 3$, and Lemma~\ref{lem:sign-interlace} completes Theorem~\ref{thm:main2}.
+\end{proof}
+
+% =====================================================================
+\section{Companion Classes and Excluded \texorpdfstring{$B_7$}{B7} Witness}\label{sec:companions}
+% =====================================================================
+
+\begin{proof}[Proof of Main Theorem~3 (Theorem~\ref{thm:main3})]
+We prove all four parts directly.
+
+\textbf{(i) Class $\{213, 231\}$ and $\{132, 312\}$ ({\cite[Theorem~3.1]{ERZ26}}).}
+We have $B_0 = 1$ and $B_1 = 1$. For any $n \ge 2$ and $\pi \in \fS_n(213, 231)$, the first entry $\pi_1$ must be extremal ($\pi_1 = 1$ or $\pi_1 = n$), otherwise $(1, n)$ would appear after $\pi_1$ forming either $213$ or $231$; since $1 \neq n$, this partitions $\fS_n(213, 231)$ disjointly into $E_n(t)$ ($\pi_1 = 1$) and $O_n(t)$ ($\pi_1 = n$). Deleting $\pi_1$ maps $\fS_{n+1}(213, 231)$ ($n \ge 2$) bijectively onto two copies of $\fS_n(213, 231)$: prepending $1$ creates no big descent ($E_{n+1} = E_n + O_n$), while prepending $n + 1$ creates a big descent if and only if $\pi_2 \neq n$, i.e., the remaining permutation starts with $1$ ($O_{n+1} = t E_n + O_n$). Induction yields $B_n(t; 213, 231) = B_n^{(213, 231)}(t) = \sum_{k=0}^{\lfloor (n-1)/2 \rfloor} \binom{n}{2k+1} t^k$.
+
+For any $u \in \R$, expanding $(1 + i u)^n$ shows $\im((1 + i u)^n) = u\, B_n^{(213, 231)}(-u^2)$. Setting $u_j := \tan(j\pi/n)$ for $1 \le j \le \lfloor (n - 1)/2 \rfloor$ gives $(1 + i u_j)^n = (\sec(j\pi/n))^n e^{i j\pi} \in \R$, so $\im((1 + i u_j)^n) = 0$ and thus $B_n^{(213, 231)}(-\tan^2(j\pi/n)) = 0$. These $\lfloor (n - 1)/2 \rfloor$ roots are distinct and negative, exhausting $\deg B_n^{(213, 231)}$. Since $\frac{j\pi}{n+1} < \frac{j\pi}{n} < \frac{(j+1)\pi}{n+1}$ and $-\tan^2$ is strictly decreasing on $(0, \frac{\pi}{2})$, the roots strictly interlace for every $n \ge 1$. Proposition~\ref{prop:revcomp} transfers the result to $\{132, 312\}$.
+
+\textbf{(ii) Formula-level $\{123\}$ class ({\cite[Theorem~2.13]{ERZ26}}).}
+Direct bivariate polynomial verification on the binomial coefficients $b_{n,k} = \frac{2}{n+1}\binom{n+1}{k+2}\binom{n-2}{k}$ proves the exact three-term Favard/Jacobi recurrence for all $n \ge 3$:
+\begin{equation}\label{eq:b123-rec}
+  (n + 2)(2n - 1)\, B_{n+1}^{(123)}(t)
+  \;=\; \bigl((4n^2 + 2) + (4n^2 - 4) t\bigr)\, B_n^{(123)}(t)
+  \;-\; (n - 2)(2n + 1)(1 - t)^2\, B_{n-1}^{(123)}(t).
+\end{equation}
+Evaluating~\eqref{eq:b123-rec} at any root $r < 0$ of $B_n^{(123)}$ cancels the middle term and leaves $(n + 2)(2n - 1) B_{n+1}^{(123)}(r) = -(n - 2)(2n + 1)(1 - r)^2 B_{n-1}^{(123)}(r)$ with strictly negative multiplier $-(n - 2)(2n + 1)(1 - r)^2 < 0$. Inducting from $B_2^{(123)} = 2$ and $B_3^{(123)} = 3 + 2t$ via Lemma~\ref{lem:sign-interlace} proves simultaneously that $B_n^{(123)}$ has simple negative roots ($n \ge 0$) and $B_n^{(123)} \precstrict B_{n+1}^{(123)}$ ($n \ge 2$).
+
+\textbf{(iii) Four trivial two-pattern classes ({\cite[Propositions~3.12--3.15]{ERZ26}}).}
+Every $\pi \in \fS_n(231, 312)$ has $\bdes(\pi) = 0$ (any big descent $\pi_k > \pi_{k+1} + 1$ leaves an intermediate value $v \in (\pi_{k+1}, \pi_k)$, which placed before $k$ gives $231$ and after $k+1$ gives $312$), so $B_n(t; 231, 312)$ is a positive constant. For $\{123, 231\}$ (and $\{123, 312\}$) and $\{132, 321\}$ (and $\{213, 321\}$), any two big descents force an occurrence of one of the two forbidden patterns, so $\bdes(\pi) \le 1$ for every avoiding permutation; exhibiting a witness with $\bdes = 0$ (identity or reversal) shows $B_n(t) = a + b t$ with $a > 0, b \ge 0$, which trivially has simple negative roots. For $\{123, 321\}$, finite enumeration gives $B_0 = 1$, $B_1 = 1$, $B_2 = 2$, $B_3(t; 123, 321) = 2 + 2t$ (simple root $-1$), and $B_4(t; 123, 321) = (t + 1)^2$ (real-rooted with double root $-1$), while for $n \ge 5$, Erd\H{o}s--Szekeres~\cite{ES1935} guarantees every $\pi \in \fS_n$ has a monotone subsequence of length $3$, so $\fS_n(123, 321) = \emptyset$ and $B_n = 0$.
+
+\textbf{(iv) Excluded class counterexample $B_7(t; 123, 132)$ ({\cite[Theorem~3.5]{ERZ26}}).}
+In any $\pi \in \fS_n(123, 132)$ ($n \ge 2$), no entry can have two larger entries to its right, so the first entry $\pi_1$ must be one of the two largest values $n$ or $n - 1$. Removing $\pi_1$ and standardizing yields a two-branch recursive generator \texttt{gen123\_132L} of size $2^{n-1}$ ($64$ permutations at $n = 7$) that directly certifies
+\[
+  B_7(t; 123, 132) \;=\; t^4 + 16 t^3 + 31 t^2 + 14 t + 2.
+\]
+Clearly $B_7(t) > 0$ for $t \ge 0$. For $s \in [0, 1]$, writing
+\[
+  B_7(-s) \;=\; (1 - s)\Bigl(19\Bigl(s - \frac{6}{19}\Bigr)^2 + \frac{2}{19}\Bigr) + s^3(s + 3) \;>\; 0
+\]
+shows that $B_7$ has no roots in $[-1, \infty)$. Suppose for contradiction that $B_7$ splits over $\R$ with real roots $r_1, r_2, r_3, r_4$; then every $r_i < -1$, so $x_i := -1 - r_i > 0$. However, the shifted polynomial expands identically as
+\[
+  B_7(-1 - x) \;=\; x^4 - 12 x^3 - 11 x^2 + 4 x + 4.
+\]
+Comparing the $x^2$-coefficient gives $e_2(x_1, x_2, x_3, x_4) = \sum_{1 \le i < j \le 4} x_i x_j = -11 < 0$, contradicting $x_i > 0$. Hence $B_7(t; 123, 132)$ (and by Proposition~\ref{prop:revcomp}, $B_7(t; 123, 213)$) is not real-rooted.
+\end{proof}
+
+% =====================================================================
+\section{Formal Verification Architecture, Audit, and AI Disclosure}\label{sec:verification}
+% =====================================================================
+
+\subsection{Lean 4.36.0 + Mathlib4 Library and Human-Auditable Specification}\label{subsec:lean-arch}
+
+The complete proof is formalized in standalone Lean~4.36.0 (\texttt{leanprover/lean4:v4.36.0}) against pinned Mathlib4 (\texttt{v4.36.0}, commit \texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}) in the independent namespace \texttt{BigDescents} across $15$ strictly acyclic modules plus a $26$-line thin barrel \texttt{BigDescents.lean} ($21{,}680$ total lines, $663$ source / $677$ kernel theorems, $3{,}183$ declarations; Table~\ref{tab:modules}).
+
+\begin{table}[htbp]
+\centering
+\caption{Standalone acyclic Lean~4.36.0 module architecture (\texttt{BigDescents/}).}\label{tab:modules}
+\smallskip
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Module & Lines & Src Thms & Kernel Thms & Core Mathematical Role \\
+\midrule
+\texttt{BigDescentStatement.lean} & 288 & 0 & 0 & \textbf{Proof-free} Mathlib-only specification (6 headline \texttt{Prop}s) \\
+\texttt{BigDescentCombinatorics.lean} & 2,007 & 86 & 87 & \texttt{revComp}, $\{132\}$ bijection, \texttt{dp132Table}, GF \& rationalization \\
+\texttt{BigDescentFerrari.lean} & 1,730 & 107 & 113 & $I=0$ Ferrari $\sigma$-param, $d_r$-elimination, \texttt{ZIv}/\texttt{FerrariZBox} \\
+\texttt{BigDescentPhase.lean} & 1,289 & 23 & 23 & Global 4th-quadrant ray invariance, $\psi \in (-\pi, -\frac{\pi}{2})$, $\psi > -\frac{2\pi}{3}$ \\
+\texttt{BigDescentBranches.lean} & 1,014 & 49 & 49 & Wallis/Beta \texttt{Jbeta}, rotated roots \texttt{SD1..SD4}, \texttt{Brect} \\
+\texttt{BigDescentCauchy.lean} & 1,891 & 44 & 44 & $z=1/s$ continuation, 4-rect Cauchy--Goursat, exact 2-cut formula \\
+\texttt{BigDescentEnvelopes.lean} & 2,016 & 58 & 58 & $d_r$-free envelopes \texttt{fA..fM0}, \texttt{fkap\_wedge}, analytic tails \\
+\texttt{BigDescentBoxes.lean} & 1,957 & 49 & 56 & 13 pure-\texttt{Int} box certs ($S=4096$), unified 3-regime bounds \\
+\texttt{BigDescentBounds.lean} & 2,251 & 64 & 64 & Remainder $e_B$, phase fences, \textbf{Main Thm~1A ($n \ge 60$)} \\
+\texttt{BigDescent231\_321.lean} & 1,794 & 40 & 40 & $\{231,321\}$ bijection, depressed cubic, Bernstein witness, \textbf{Main Thm~2} \\
+\texttt{BigDescentInterlacing.lean} & 2,017 & 40 & 40 & $90^\circ$ operator $D_n$, Vieta trap, 2-range closure, \textbf{Main Thm~1B ($n \ge 60$)} \\
+\texttt{BigDescentFiniteCerts.lean} & 803 & 13 & 13 & 2,223 pure-\texttt{Nat} brackets ($3 \le n \le 59$) single \texttt{rfl} (\textbf{Main Thms~1A/1B}) \\
+\texttt{BigDescentCompanions.lean} & 1,409 & 45 & 45 & $\{213, 231\}$ $-\tan^2(j\pi/n)$ roots; $\{123\}$ Favard/Jacobi \\
+\texttt{BigDescentTrivialB7.lean} & 1,075 & 38 & 38 & 4 trivial classes (Erd\H{o}s--Szekeres), $B_7$ shifted-Vieta, \textbf{Main Thm~3} \\
+\texttt{Master.lean} & 113 & 7 & 7 & Master assembly \texttt{bigDescentsMaster\_proved} \\
+\texttt{BigDescents.lean} & 26 & 0 & 0 & Thin barrel re-exporting all 15 acyclic modules \\
+\midrule
+\textbf{Total} & \textbf{21,680} & \textbf{663} & \textbf{677} & \textbf{0 \texttt{sorry}, 0 custom axioms, 0 \texttt{native\_decide}, 3,183 decls} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Human-auditable specification:} Every definition and all six headline propositions are isolated in the proof-free file \texttt{BigDescents/BigDescentStatement.lean} ($288$ lines, importing only $5$ Mathlib modules, zero proofs) and mapped line-by-line to~\cite{ERZ26} in \texttt{REVIEW\_GUIDE.md}.
+  \item \textbf{Fail-closed axiom audit and \texttt{.olean} replay:} \texttt{scripts/\allowbreak check\_axioms.lean} enforces compile-time definitional equality against \texttt{BigDescentStatement.lean} and verifies via \texttt{Lean.collectAxioms} that all $89$ audited principal theorems across all $14$ proof modules depend strictly on \texttt{[propext, Classical.choice, Quot.sound]} (throwing a fatal error otherwise). GitHub Actions CI (\texttt{.github/\allowbreak workflows/\allowbreak verify.yml}) compiles all $15$ modules strictly serially in topological order, runs \texttt{scripts/\allowbreak check\_axioms.lean}, and replays all $15$ compiled \texttt{.olean} modules sequentially via \texttt{lake env leanchecker -v}.
+  \item \textbf{Standalone pure-stdlib Python verifier:} \texttt{verify/\allowbreak repro\_engine.py} (Python~3.10+ standard library only, zero external runtime dependencies, \texttt{9/9} exact mathematical checks, \texttt{8/8} \texttt{pytest} passing, \texttt{max\_abs\_error = 0}) independently verifies all $n \le 7$ permutation enumerations, parses and re-verifies all $2{,}223$ finite brackets verbatim from \texttt{BigDescent\allowbreak FiniteCerts.lean}, checks all polynomial ring identities, radical sandwiches, two-range antitone caps, Bernstein coefficients, Favard recurrences, and the shifted-Vieta $B_7$ witness.
+\end{itemize}
+
+\subsection{AI-Assistance and Methodology Disclosure}\label{subsec:ai-disclosure}
+
+In the interest of full scholarly transparency: exploratory proof design (including the equianharmonic Ferrari $\sigma$-parameterization and $d_r$-elimination identities, the $4$-rectangle rotated-slit Cauchy--Goursat contour reduction, the $13$ pure-integer \texttt{FerrariZBox} enclosures, the $90^\circ$ interlacing operator $D_n$ with two-range antitone closure, the $2{,}223$ pure-\texttt{Nat} finite alternating brackets, and the exact Bernstein positivity witness for $\{231, 321\}$), the Lean~4.36.0 + Mathlib4 formalization, the pure-stdlib Python verification suite, and the drafting of this manuscript were predominantly AI-assisted using Google Antigravity under the direction of the author. The human author selected the open real-rootedness conjecture from~\cite{ERZ26} and~\cite{AlexanderssonCatalog}, enforced soundness and zero-shortcut kernel constraints (zero \texttt{sorry}, zero custom axioms, zero \texttt{native\_decide}), audited \texttt{BigDescents/BigDescentStatement.lean} line-by-line against~\cite{ERZ26} (\texttt{REVIEW\_GUIDE.md}), verified explicit attribution of prior art and published combinatorial bridges, and maintained honest open boundaries throughout. While every logical step is deterministically checked by the Lean~4.36.0 kernel, human review of \texttt{BigDescents/BigDescentStatement.lean} and \texttt{REVIEW\_GUIDE.md} remains essential to confirm faithful correspondence with the intended statements of~\cite{ERZ26}.
+
+\begin{thebibliography}{9}
+
+\bibitem{ERZ26}
+S.~Elizalde, J.~Rivera~Jr., and Y.~Zhuang,
+\emph{Counting pattern-avoiding permutations by big descents},
+Ann.\ Comb.\ (2026), DOI \texttt{10.1007/s00026-026-00805-1}, \texttt{arXiv:2408.15111v2}.
+
+\bibitem{Alexandersson2026}
+P.~Alexandersson,
+\emph{Lean~4 proof of real-rootedness for $B_n(t; 321)$},
+\texttt{PerAlexandersson/RealRooted/theorems/big-descents-321/} (Oct.\ 2026).
+
+\bibitem{AlexanderssonCatalog}
+P.~Alexandersson,
+\emph{Real-rooted polynomials: open problems},
+\url{https://www.symmetricfunctions.com/realRootedOpenProblems.htm} (accessed Dec.\ 2026).
+
+\bibitem{AlexanderssonInterlacing}
+P.~Alexandersson,
+\emph{Interlacing polynomials},
+\url{https://www.symmetricfunctions.com/realRootedInterlacing.htm}.
+
+\bibitem{Wag92}
+D.~G.~Wagner,
+\emph{Total positivity of Hadamard products},
+J.\ Math.\ Anal.\ Appl.\ \textbf{163} (1992), no.~2, 459--483.
+
+\bibitem{ES1935}
+P.~Erd\H{o}s and G.~Szekeres,
+\emph{A combinatorial problem in geometry},
+Compos.\ Math.\ \textbf{2} (1935), 463--470.
+
+\bibitem{BalaOEIS}
+P.~Bala,
+OEIS sequence \texttt{A108838}, \emph{The On-Line Encyclopedia of Integer Sequences}.
+
+\bibitem{Tran2014}
+K.~Tran,
+\emph{Connections between discriminants and the root distribution of polynomials with rational generating function},
+J.\ Math.\ Anal.\ Appl.\ \textbf{410} (2014), no.~1, 330--340, \texttt{arXiv:1601.04382}.
+
+\end{thebibliography}
+
+\end{document}
